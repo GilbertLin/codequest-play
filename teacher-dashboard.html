@@ -1,0 +1,1783 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>程式地城冒險・教師儀表板</title>
+<style>html.cqt-mode, html.cqt-mode body { overflow: auto !important; height: auto !important; background: #f5f1ea !important; color: #2a2118 !important; }
+html.cqt-mode #canvas, html.cqt-mode #loading { display: none !important; }
+.cqt [hidden] { display: none !important; }
+.cqt { --ink: #2a2118; --muted: #6d6255; --line: #ddd3c4; --card: #fffdf9; --accent: #8a4b14; --ok: #2f8f4e; --warn: #d9822b; --bad: #c2453d;
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif; color: var(--ink); max-width: 1320px; margin: 0 auto; padding: 20px 20px 60px; line-height: 1.55; font-size: 15px; }
+.cqt * { box-sizing: border-box; }
+.cqt h1 { font-size: 26px; margin: 0; color: var(--accent); letter-spacing: .02em; text-shadow: none; font-weight: 700; }
+.cqt h2 { font-size: 17px; margin: 0 0 10px; }
+.cqt h3 { font-size: 15px; margin: 16px 0 8px; }
+.cqt p { margin: 0 0 8px; }
+.cqt-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: end; border-bottom: 2px solid var(--accent); padding-bottom: 12px; margin-bottom: 16px; }
+.cqt-sub { color: var(--muted); margin: 4px 0 0; }
+.cqt-privacy { font-size: 13px; background: #eaf4ec; color: #245c36; border: 1px solid #b9dcc3; padding: 6px 10px; border-radius: 8px; max-width: 420px; margin: 0; }
+.cqt-input { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.cqt-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px #0000000d; }
+.cqt textarea, .cqt input[type=url], .cqt input[type=text] { width: 100%; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); resize: vertical; }
+.cqt-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.cqt button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 14px; border-radius: 8px; min-height: 36px; }
+.cqt button:hover { border-color: var(--accent); }
+.cqt button:focus-visible, .cqt select:focus-visible, .cqt input:focus-visible { outline: 3px solid #f0b44a; outline-offset: 2px; }
+.cqt .cqt-primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+.cqt .cqt-link { border: none; background: none; color: var(--accent); text-decoration: underline; padding: 4px; }
+.cqt-drop { display: grid; place-items: center; min-height: 128px; border: 2px dashed #c6b49a; border-radius: 10px; padding: 12px; text-align: center; color: var(--muted); cursor: pointer; position: relative; background: #fffaf2; }
+.cqt-drop.over { background: #fbebd2; border-color: var(--accent); }
+.cqt-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cqt-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 14px 0; }
+.cqt-bar label { display: inline-flex; gap: 6px; align-items: center; }
+.cqt select { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.cqt-status { color: var(--muted); }
+.cqt-issues { background: #fff4e5; border: 1px solid #f1cf9f; border-radius: 10px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; }
+.cqt-issues ul { margin: 6px 0 0; padding-left: 20px; }
+.cqt-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; position: sticky; top: 0; background: #f5f1ea; z-index: 5; padding-top: 6px; }
+.cqt-tabs button { border: none; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 8px 14px; color: var(--muted); }
+.cqt-tabs button.on { border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
+.cqt-empty { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+.cqt-note { color: var(--muted); font-size: 13px; }
+.cqt-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.cqt-kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.cqt-kpi b { display: block; font-size: 26px; color: var(--accent); line-height: 1.2; }
+.cqt-kpi span { color: var(--muted); font-size: 13px; }
+.cqt-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
+.cqt svg text { font-family: inherit; }
+.cqt-tablewrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); max-height: 75vh; }
+.cqt table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.cqt th, .cqt td { border-bottom: 1px solid #eee5d8; padding: 6px 8px; text-align: left; vertical-align: top; }
+.cqt thead th { position: sticky; top: 0; background: #f3ebdf; z-index: 2; }
+.cqt-heat th.sname, .cqt-heat td.sname { position: sticky; left: 0; background: var(--card); z-index: 1; white-space: nowrap; min-width: 120px; }
+.cqt-heat thead th.sname { z-index: 3; background: #f3ebdf; }
+.cqt-heat td.c { padding: 0; text-align: center; min-width: 30px; height: 30px; border-left: 1px solid #f3ece1; font-size: 11px; cursor: pointer; }
+.cqt-heat td.c:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cqt-heat th.lv { text-align: center; font-weight: 400; font-size: 11px; padding: 4px 2px; min-width: 30px; }
+.cqt-heat th.ch { text-align: center; font-size: 12px; }
+.cqt-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); margin: 8px 0 12px; }
+.cqt-legend i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 4px; border: 1px solid #0001; }
+.cqt-pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; margin: 1px 2px; background: #eee5d8; white-space: nowrap; }
+.cqt-pill.bad { background: #f7dcd9; color: #8f2b24; }
+.cqt-pill.warn { background: #fbe6cd; color: #8a4b14; }
+.cqt-pill.ok { background: #d9efdf; color: #245c36; }
+.cqt-pill.info { background: #dde8f5; color: #234e7c; }
+.cqt-flag { border-left: 4px solid var(--warn); background: var(--card); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 6px 0; }
+.cqt-flag.w3 { border-left-color: var(--bad); }
+.cqt-flag.w1 { border-left-color: #b9ab95; }
+.cqt-flag small { color: var(--muted); display: block; }
+.cqt-helpcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+.cqt-helpcard header { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+.cqt pre { background: #2a2118; color: #f6e7c8; padding: 10px 12px; border-radius: 8px; overflow: auto; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; max-height: 320px; margin: 6px 0; white-space: pre; }
+.cqt-dialog { border: none; border-radius: 14px; padding: 0; width: min(920px, 94vw); max-height: 88vh; box-shadow: 0 20px 60px #0006; color: var(--ink); background: #fffdf9; }
+.cqt-dialog::backdrop { background: #1a120c99; }
+.cqt-dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fffdf9; }
+.cqt-dialog-head h2 { margin: 0; }
+#cqt-dialog-body { padding: 14px 18px 20px; }
+.cqt-timeline { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.cqt-tl { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; color: #fff; position: relative; }
+.cqt-tl.same::after { content: "="; position: absolute; top: -8px; right: -4px; background: #7a4fb5; border-radius: 99px; width: 14px; height: 14px; font-size: 10px; line-height: 14px; text-align: center; }
+.cqt-tl.hint { box-shadow: 0 0 0 2px #f0b44a; }
+.cqt-bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 4px 10px; align-items: center; font-size: 13px; }
+.cqt-bars .b { height: 14px; border-radius: 4px; background: var(--accent); min-width: 2px; }
+.cqt-muted { color: var(--muted); }
+.cqt-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.cqt-warnbox { background: #fff4e5; border: 1px solid #f1cf9f; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }
+@media (max-width: 640px) { .cqt { padding: 12px; } .cqt-grid2 { grid-template-columns: 1fr; } }
+@media print { .cqt-input, .cqt-bar, .cqt-tabs { display: none; } }
+.cqt-class-panel { margin-top: 10px; }
+.cqt-class-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px; margin-top: 8px; max-height: 320px; overflow: auto; }
+.cqt-class-list label { display: flex; gap: 6px; align-items: center; font-size: 14px; padding: 2px 0; }
+.cqt-class-tag { font-size: 12px; border-radius: 6px; padding: 0 5px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.cqt-class-tag.teacher { color: #1d6b3a; border-color: #1d6b3a55; }
+.cqt-class-tag.none { color: #9a4b12; border-color: #9a4b1255; }
+</style>
+</head>
+<body>
+<div id="cqt" class="cqt">
+  <header class="cqt-top">
+    <div>
+      <h1>程式地城冒險・教師儀表板</h1>
+      <p class="cqt-sub">彙整學生的進度碼，找出重複嘗試、卡關、概念誤解與需要額外協助的學生。</p>
+    </div>
+    <p class="cqt-privacy">資料只在這台電腦的瀏覽器裡解析，不會上傳或儲存到任何伺服器；關閉分頁即清除。</p>
+  </header>
+
+  <section class="cqt-card" aria-label="教師指定班級">
+    <h2>匯入資料班級（老師指定）</h2>
+    <div class="cqt-row">
+      <label for="cqt-import-class">班級</label>
+      <input id="cqt-import-class" type="text" maxlength="40" placeholder="例如 912（未填則依學號推斷）" autocomplete="off">
+      <button id="cqt-assign-class" type="button">套用到目前篩選的學生</button>
+    </div>
+    <p class="cqt-note">先填班級，再用下方任一方式匯入。本批資料以老師指定為準，不更動先前其他班級；換班匯入前請修改此欄。已匯入資料可先用「班級篩選」選取，再按套用；選「全部」會套用到所有學生。若篩選清單找不到正確班級，請選「找不到班級，手動輸入…」逐一勾選學生指定。班級只保留在本次儀表板分頁與匯出 CSV，不改寫學生進度碼。</p>
+  </section>
+  <section class="cqt-input" aria-label="匯入資料">
+    <div class="cqt-card">
+      <h2>1. 貼上進度碼</h2>
+      <textarea id="cqt-paste" rows="5" placeholder="可一次貼上多位學生的進度碼，或直接貼上整份 Google 表單回應／Excel 欄位，系統會自動找出所有 CQ1／CQ2 進度碼。"></textarea>
+      <div class="cqt-row"><button id="cqt-paste-go" type="button" class="cqt-primary">分析貼上的內容</button></div>
+    </div>
+    <div class="cqt-card">
+      <h2>2. 上傳檔案</h2>
+      <label id="cqt-drop" class="cqt-drop">
+        <input id="cqt-file" type="file" multiple accept=".txt,.csv,.json,.zip,.tsv,text/plain,text/csv,application/zip">
+        <span>把 .txt／.csv／.zip 拖曳到這裡，或點一下選擇檔案（可多選；ZIP 內可放整個資料夾）。</span>
+      </label>
+    </div>
+    <div class="cqt-card">
+      <h2>3. 讀取 Google 雲端硬碟</h2>
+      <input id="cqt-sheet" type="url" placeholder="貼上 Google 表單回應試算表的網址（需設為「知道連結的人可以檢視」）">
+      <div class="cqt-row">
+        <button id="cqt-sheet-go" type="button" class="cqt-primary">讀取試算表</button>
+        <button id="cqt-howto" type="button" class="cqt-link">如何設定 Google 表單？</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="cqt-bar">
+    <button id="cqt-demo" type="button">載入示範資料（虛構學生）</button>
+    <button id="cqt-clear" type="button">清除全部資料</button>
+    <label><input id="cqt-mask" type="checkbox" checked> 隱藏 IP 後兩碼</label>
+    <label>班級篩選 <select id="cqt-class"><option value="">全部</option></select></label>
+    <button id="cqt-class-open" type="button">手動輸入班級</button>
+    <span id="cqt-status" class="cqt-status" role="status"></span>
+  </div>
+  <section id="cqt-class-panel" class="cqt-card cqt-class-panel" aria-label="手動輸入班級" hidden>
+    <h2>手動輸入班級</h2>
+    <p class="cqt-note">學生沒有輸入班級時，篩選清單裡標示「依學號推測」的群組只是從學號前幾碼推算，不一定是真正的班級。請在下方輸入正確班級（例如 912），勾選要套用的學生後按「套用到勾選的學生」。</p>
+    <div class="cqt-row">
+      <label for="cqt-class-manual">班級名稱</label>
+      <input id="cqt-class-manual" type="text" maxlength="40" placeholder="例如 912" autocomplete="off">
+      <button id="cqt-class-apply" type="button" class="cqt-primary">套用到勾選的學生</button>
+      <button id="cqt-class-reset" type="button">勾選的學生改回推測</button>
+    </div>
+    <div class="cqt-row">
+      <button id="cqt-class-all" type="button">全選</button>
+      <button id="cqt-class-none" type="button">全不選</button>
+      <span id="cqt-class-count" class="cqt-note"></span>
+      <button id="cqt-class-close" type="button" class="cqt-link">關閉</button>
+    </div>
+    <div id="cqt-class-list" class="cqt-class-list"></div>
+  </section>
+  <div id="cqt-issues" class="cqt-issues" hidden></div>
+
+  <nav id="cqt-tabs" class="cqt-tabs" hidden>
+    <button type="button" data-tab="overview" class="on">全班總覽</button>
+    <button type="button" data-tab="heat">學習熱圖</button>
+    <button type="button" data-tab="levels">關卡與概念</button>
+    <button type="button" data-tab="help">需要協助</button>
+    <button type="button" data-tab="student">個別學生</button>
+    <button type="button" data-tab="sel">SEL 行為觀察</button>
+    <button type="button" data-tab="integrity">誠信線索</button>
+    <button type="button" data-tab="versions">版本演進對照</button>
+    <button type="button" data-tab="export">匯出研究資料</button>
+  </nav>
+  <main id="cqt-main">
+    <div class="cqt-empty">
+      <h2>開始使用</h2>
+      <ol>
+        <li>請學生在遊戲中按「匯出進度」，複製進度碼後交給你（貼到 Google 表單、作業系統或 LINE 都可以）。</li>
+        <li>用上面三種方式之一匯入。同一位學生交了多次，只會採用最後一次匯出的版本。學號前面的學校代碼（例如 jajh、S）會自動略過，[去識別學生]、[去識別學生] 與 [去識別學生] 視為同一位學生，班級優先採用老師指定；未指定時才依學號推斷（學校學號不一定能推得正確班級）。</li>
+        <li>沒有學生資料時，可以先按「載入示範資料」看看儀表板的樣子。</li>
+      </ol>
+      <p class="cqt-note">提醒：只有 v2.4 以後版本的遊戲才會記錄每一次執行的歷程（CQ2 進度碼）；舊版 CQ1 進度碼只有各關總計，熱圖與錯誤分析會比較粗略。</p>
+    </div>
+  </main>
+
+  <dialog id="cqt-dialog" class="cqt-dialog">
+    <div class="cqt-dialog-head"><h2 id="cqt-dialog-title"></h2><button type="button" id="cqt-dialog-close" aria-label="關閉">×</button></div>
+    <div id="cqt-dialog-body"></div>
+  </dialog>
+</div>
+
+<script>
+window.__CQ_TEACHER = true;
+window.CQT_META = {"chapters": [{"extension": false, "name": "第一章：程式入門", "short": "第一章"}, {"extension": false, "name": "第二章：深淵試煉", "short": "第二章"}, {"extension": false, "name": "第三章：函式神殿", "short": "第三章"}, {"extension": true, "name": "第四章：清單工坊", "short": "第四章"}], "game_version": "3.0.25", "levels": [{"chapter": 1, "concepts": ["基本語法"], "hintLayers": 2, "id": "l01", "limit": 0, "name": "地城入口", "par": 5}, {"chapter": 1, "concepts": ["基本語法", "方向"], "hintLayers": 3, "id": "l02", "limit": 0, "name": "彎曲小徑", "par": 6}, {"chapter": 1, "concepts": ["參數"], "hintLayers": 3, "id": "l03", "limit": 4, "name": "長廊步數", "par": 3}, {"chapter": 1, "concepts": ["參數", "路徑規劃"], "hintLayers": 3, "id": "l04", "limit": 0, "name": "尖刺迴廊", "par": 7}, {"chapter": 1, "concepts": ["字串"], "hintLayers": 3, "id": "l05", "limit": 0, "name": "石像守門人", "par": 3}, {"chapter": 1, "concepts": ["攻擊", "字串參數"], "hintLayers": 3, "id": "l06", "limit": 0, "name": "第一場戰鬥", "par": 5, "variant_policy": "v3.0-stable-identity-three-equivalent-forms"}, {"chapter": 1, "concepts": ["攻擊", "順序"], "hintLayers": 4, "id": "l07", "limit": 0, "name": "雙重威脅", "par": 9, "variant_policy": "v3.0-stable-identity-three-equivalent-forms"}, {"chapter": 1, "concepts": ["變數"], "hintLayers": 5, "id": "l08", "limit": 0, "name": "看不見的敵人", "par": 10}, {"chapter": 1, "concepts": ["迴圈"], "hintLayers": 3, "id": "l09", "limit": 3, "name": "迴圈階梯", "par": 3}, {"chapter": 1, "concepts": ["迴圈", "參數"], "hintLayers": 3, "id": "l10", "limit": 5, "name": "鋸齒迴廊", "par": 5}, {"chapter": 1, "concepts": ["while 迴圈", "條件判斷"], "hintLayers": 3, "id": "l11", "limit": 5, "name": "食人魔巢穴", "par": 4}, {"chapter": 1, "concepts": ["迴圈", "變數", "字串"], "hintLayers": 3, "id": "l12", "limit": 8, "name": "最終試煉", "par": 7}, {"chapter": 2, "concepts": ["變數", "+=", "迴圈"], "hintLayers": 4, "id": "l13", "limit": 6, "name": "變數階梯", "par": 5}, {"chapter": 2, "concepts": ["清單", "for 迴圈"], "hintLayers": 3, "id": "l14", "limit": 6, "name": "礦坑清單", "par": 6, "variant_policy": "v3.0-stable-identity-three-equivalent-forms"}, {"chapter": 2, "concepts": ["while 條件", "屬性"], "hintLayers": 3, "id": "l15", "limit": 5, "name": "頑強守衛", "par": 5}, {"chapter": 2, "concepts": ["if / elif / else", "字串比較"], "hintLayers": 3, "id": "l16", "limit": 9, "name": "岔路抉擇", "par": 8, "variant_policy": "v3.0-stable-identity-three-equivalent-forms"}, {"chapter": 2, "concepts": ["break", "while True"], "hintLayers": 3, "id": "l17", "limit": 7, "name": "突圍", "par": 6}, {"chapter": 2, "concepts": ["巢狀迴圈"], "hintLayers": 3, "id": "l18", "limit": 7, "name": "寶石梳廊", "par": 7, "variant_policy": "v3.0.24-stable-identity-two-alcove-counts"}, {"chapter": 2, "concepts": ["餘數 %", "運算子"], "hintLayers": 3, "id": "l19", "limit": 7, "name": "算術石門", "par": 7}, {"chapter": 2, "concepts": ["巢狀迴圈", "while 條件", "字串"], "hintLayers": 3, "id": "l20", "limit": 9, "name": "深淵魔王", "par": 8}, {"chapter": 3, "concepts": ["def 函式"], "hintLayers": 3, "id": "l21", "limit": 10, "name": "函式初體驗", "par": 10}, {"chapter": 3, "concepts": ["函式參數"], "hintLayers": 3, "id": "l22", "limit": 8, "name": "三座山丘", "par": 8}, {"chapter": 3, "concepts": ["return 回傳值"], "hintLayers": 3, "id": "l23", "limit": 0, "name": "平方之門", "par": 5}, {"chapter": 3, "concepts": ["函式", "while 條件"], "hintLayers": 3, "id": "l24", "limit": 13, "name": "戰鬥函式", "par": 13}, {"chapter": 3, "concepts": ["多個參數"], "hintLayers": 3, "id": "l25", "limit": 11, "name": "迴廊巡邏", "par": 11}, {"chapter": 3, "concepts": ["return", "布林值", "or"], "hintLayers": 3, "id": "l26", "limit": 8, "name": "幸運數字", "par": 8}, {"chapter": 3, "concepts": ["函式呼叫函式", "for 迴圈"], "hintLayers": 3, "id": "l27", "limit": 11, "name": "函式接力", "par": 11}, {"chapter": 3, "concepts": ["函式", "參數", "return"], "hintLayers": 3, "id": "l28", "limit": 16, "name": "神殿守護者", "par": 16}, {"chapter": 4, "concepts": ["串列索引", "list[i]"], "hintLayers": 3, "id": "l29", "limit": 5, "name": "索引寶庫", "par": 5}, {"chapter": 4, "concepts": ["len()", "range(len())", "串列索引"], "hintLayers": 3, "id": "l30", "limit": 5, "name": "量量清單", "par": 5}, {"chapter": 4, "concepts": ["continue", "if 條件", "for 迴圈"], "hintLayers": 3, "id": "l31", "limit": 8, "name": "跳過陷阱", "par": 8}, {"chapter": 4, "concepts": ["累加", "+=", "for 迴圈"], "hintLayers": 3, "id": "l32", "limit": 7, "name": "累加之門", "par": 7}, {"chapter": 4, "concepts": ["計數器", "if 條件", "+="], "hintLayers": 3, "id": "l33", "limit": 10, "name": "計數守衛", "par": 10}, {"chapter": 4, "concepts": ["找最大值", "if 條件", "變數更新"], "hintLayers": 3, "id": "l34", "limit": 8, "name": "最高的塔", "par": 8}, {"chapter": 4, "concepts": ["函式", "清單參數", "if 條件"], "hintLayers": 3, "id": "l35", "limit": 10, "name": "清單參數", "par": 10}, {"chapter": 4, "concepts": ["清單", "函式", "累加", "綜合應用"], "hintLayers": 3, "id": "l36", "limit": 16, "name": "工坊魔王", "par": 16}], "side_levels": [{"id": "s01", "name": "折返尖刺迴廊", "track": "side", "variant": "v3.0.2-s01", "rev": 2}, {"id": "s02", "name": "三礦巡邏支道", "track": "side", "variant": "v3.0.5-s02", "rev": 3}, {"id": "s03", "name": "封印雙重迴廊", "track": "side", "variant": "v3.0.2-s03", "rev": 2}, {"id": "s04", "name": "四室祕寶工坊", "track": "side", "variant": "v3.0.2-s04", "rev": 2}, {"id": "s05", "name": "莉娜的星紋封印", "track": "side", "variant": "v3.0.8-s05", "rev": 1}]};
+window.CQT_SAMPLE = "CQ2.H4sIAAAAAAAAA81aT4/kRhX/KlZHSLukNXL9satqpOWAgrgAQpCcZlajsl3uaY3H3bjdOxlWK3GAKCIiEYdIKBcOSOTAIUgcOID4NrNZTnwFXlW5PHbb7ml3W4iVVut+rvfqvV+9v+V9PYtXiZqdv55lPpqdz97z3n76+2+/+vW7r//09m9f/uefXz385tN3X//q4Zs/vvvzFw//+uzhk989fPOXy/xaFauz29Ur9bPl4rp89nw6ymwOqmBQZc/iD1Z3+QR7OjFmSzLC+ve8f3/594d//LYjPeiIJ03Kj1Rq15gdaddIsp/fLsJN0kfr9u8hOT2LkFMkOP7ga4M38v7Z5eznaiNv1eWsuxl1m4XDRyvLUsY3IOb7hbzpExJ0Vn5YqMXe7djxtuHObj9cFfnjbgPkg0/BeAPqSPvx6qZnjxa15q7N5L2oqlzd3nsvPPMmXebJT5Qs1Kb8gabvwm4W9xvx/yQHO5PFiJNNV4W39Ja5V8h8ocCPzi9zD/50IWtRmwkC+bDfjhzSkVOFY4/sDrl2iIHFZtMxOfnuepkp78NiqyqtnoRbL1qmdl3FUyuzcwpGG9yFgA5A6Qw7SIcDj72RaH56X16veoOuhm5MQt+Uar0BLVHHVYbsMxxD/qKJVuT7RqbRR6f7RK3La73RBZp7ZO7huUdf2j0Tvad9vx/R9m7JLhU8MNmDygm5Hh8SwdYJzbKzayWz8tr7nuefH3zOxCmq68RaAjuAdTkr9MvL2dy7nCVgtn1qELfrQ0iWtQm43uG8DoTEe/HikWM3InqcO3tksrL7eFqBrrKN6ltUJQ5j+piadXTQ56uyE/hRoaDwjj4qXqWFYnXXkxuHcuYeXHeR6SM3Y61dFMPeQKm1PaFuiP11A1Bdet/xiHYIPOgJwzbW+Q0x77seHmj9tBH4oGLUUu4gv9gbvUNuMXCQjWz9QSEX/dnanQoeU+gSlXqLQkbPDiq/Q+2vJlkpvVoNvNrDVR8ONpk+9QDM7Fnep2TeD1uHbHTfs9jsgNwDdg81qmNqoNZ484stOMWjzoUqt0Xu5eCO+XB7qw+54mTPvfedFN54Fs+He3RMK7xS669jEtlRDttzbunAuEh7W/ju6oFZj/Qurl8Z68dUZI1SJtfP7ube9UC43/X60HVvpuysBdfUK/UWujvpjwz9lkLj0o+WfgttTU/yqs87rM4728Y39z3OVqVQ34MEp39R86uTjaGFQk8kvaXbZNlbdQ7Jx53LCTymPO9NVUPto8kdspk7dizPD6yhdaLSwrquTNwr3PvKGMv/x7E5zva0edgDYGiJN6rPzyCpQYZCgyBgh8+eQV7nPi0d4Z4MZyrCm7m5Y7sq1Kv6ng1Vl1younlC1X0Qqq5jUHVTgqorDFTN+KgafFE1kKJqRkTVdIaqwQdVAweqWn5UddS4ai9R1bbhqiFCVU+BqlKMqjKGqiKCqjSNqoSFqjBGVTygylWQMfZ2nalSJbPzC2OttdVaau20VlobrYXWPmudtc1aZu2yVlmbrEXWHmuNtcVaYu2wVlgbrAVWf6u91d1qbvV+CVpD6ws6X8kSrGCCIo6p789n6uP1qij1wdmnxyUBEdjXSxbyVl29UsVmucohWvCZFrtc60efnPlnCJEzo9Sm3CYqB+6Z8LGPvG8//+zhr1+8/cPn8K785dXtMt+WajM79wHFhbqFJxEAstqpgCdb5lLrKzfl1Ua+0vjC5huVqVhrlalXKrOkUpab2tVezyIIzCvg1qIDsDSDWN2YM1NFsdKPwJTKZVY9KRhr8oV9XhbAazgsLBghTDnotMzLq1v5cWNbTbISjIrrTN5rHZtc2QrEXlw0SRswaTb35wH8nQWRwkQfEBdBGlKfB3j28qXhu4rkRgEK8LJQazirq3ybLJTdsNjm1iAwXdvD9FOxXSwy9bjsTRVzbUDC0wEhhB4BiOFqA2JIDpBQA0K5QMaHCVJUKsrA6acFhOwCQp4ABD0NSHAUIEEXEBOBKVi4WEnYe46sm0issEyAjFEqJMSqSCGEL5pyHIpEr+exlKmOeMGUCBJFEzUCRXwAinQXRXaiWxFOfRKMRdFxNVB0JAcI04CEKecmDcdJzASiKp7arYKxbnUAIAixIwAxXG1ADKnlIQozbCpMooiiNKRKTgxIODYTPxVnYAch4ghADFcbEIyZjbNktSpmc2yTj5IUSwMKlxBUKYuoCzMnppW9GU4YVkCRlFPmh4yNyd6HhBnbBVH0gogO9qogCAUbnawcVwNEIHEG2mjzy/s1/EPnYm5OU8Us1qHGEhQzJnHsQHRiHIhmfQKHEetmIYYYFSxWYmoQ+S6IyD8xNoOA+egIFC1XC0VLcoiAZror0Nlet3Mx4UlKRAI94rTBKabOVtoQFh6DiObaQUST2vUs8Gmo2yQcIsJRHIVj6tkBgOjRYtq+kWERju8bHVcDEEdqZx7Ksa+b4yBKg0TGKA4mBqTTSNPTAWFkdD1zXG1ADMkBQjUgMZSwWIcMFWmaUpymycSAdBrpUzsesIOj0R2P42oDYkitjgdFVCidVsE7GBI8EWRiQDqN9KkhAzNigEaHjONqAOJI7ZDxmQx0XVIICxkKNfWohTo98amjFtgR4tEdj+NqA2JIrVELAwLmmiLCNOEhTBXpxIB0euIJPCTk/jGAaK4dQDSp5SFY+jHXVSZIUxVDDaZTV5lOT8xPa+cCnwWEj02qNdcjIIaEiG3n4lW2ynU/ZxJJiklE9SxJucQpoSyVVT9Xy3EocpOJYxXGuomOowSniKc0nrafQ52m+MQ403ZQTo5A0XC1UTSkVpxBKxcoPXuSmMQ4IopPPGqhToPbX5pGuVUgxva3NVcbkID61q0KlapC5bHS1xrWVRjMYXoKC5WvhIihqWm4lpHVqmk+FlFkRgXCUqSiaBSSh7hWpy8+scgHmPLxfXHN1UDSkVqAxCKWib58DRMfRUkMs9e0roU7fXF/xjp4itd2kNFFvuZqA4LdbZnVDdwKIXPbE/M0MSOoL1LBoYFOnF85Qa2UFTEfp/p6jfgs8TlgSaf1K9zppk8dQbUhdPRtSM3VxpE2bzbsCOrT1DfNAVVKQN9EwYRpPavTTz/lWU8hQrHPw9Ge5bgaiDhSy0cU9JTmEwsNYsXU9BMXHt1PPxVqYIfgo3OP42oDIojfupgmFhUJJU3q2ib8II0oZZy5SHNyWi0WSWTCdcJigYgVFMuUTxxpnSYcnXi1AYYgsGQ8jJarBaMl1ZFm7jbCSIRcf8eLBPdllKRk4vYAd9pwyJKneVYgCGOjGybH1YAESGFIrWfdySybQV2zsBDMcIpNDlchCf04dHextZwaR5P0SZTG5h7R14MNdBbx1K51YPd+uGeBIdx87xwLo+Fqw2hI7YyVhrFpDohMORPSV9HEjtVpxJ90rAMQEQwfgYjhaiNiSG0foYHPAz2bUBQjCDyRjin0h0DSvWs+dThhECB0dC/uuBqQOFINiZlOROQHPNKQ4BgnCWTlMePaU5AAJuW2XBVLmV0lqxykwRo1n23zbBXfqORKf+rXSy/c1/5IFiVMn6BB/R8M0Jv/AmrQjNe1NQAA.79e329fe\nCQ2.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.003b1964\nCQ2.H4sIAAAAAAAAA81Yz48cRxX+V0adS5BGq3r1u1bigoK4AAd+nLzWqLqqejza2e5Vz+wSY1mKIJKBGDmH5ADiEhFBlGOChATB/DFo4/WJf4FX1dOz1T1jeyfZA/Zq1Vtd36tX3/vee1X9qHCND8Xxo2JJoDguHoS2OTprLsNPFvMH67e/c1Lf1UgxxSXo65d4p/lFfQdr9mbSkgyXfGvy8uO/X/3zdzsosQNj+cgPQ9XNSZb4rvPs9fhuEs2Hfn4+/PtVdvZMgt4RsevIdiMr+/Dtk+KnYWXPwkmxa4T3RuSrQ2HXa+tO0cz3Wnu6z4jYmfmzNsxfu5zaXY7uWPlB09Y3Vl4xfGvWUvRgx9qPmtM9awxGt+it+3ovW6EOZw8n352kN9Wi9j8Otg2r9ffj+JjONHn/Jv6f7NB+ywa3XDXtZDFZ1JPW1vOAcT8+qSf4b5eKwWiegEBSAn792+dXT/7x8snvrz998uKP71//5dnV8w/++9XTrz96/vK9L67//berP/3m+s+f/Oe9X53Ub02unn1+/et/vfjos4mYXH/y9MVnH1x99Sy9Q6OPp6lozdpwuS1csKkusEl52CQsbPIFNpKHjRZhE1TY7BQ2nkIyfna+DOvgi+N7yXpnu7Pc2e2sdjY7i529ztp9tNEGixZmdo02leGgKadyWoR3z5t2Hd3unm6mCGYoUXxazDFzZ5ehXS2aGqmjR9H44jw+EnZEjgDYEY3urNYXPtSILgzBV5OXf/jy6tO/Xn34FN+tfzk7W9QX67AqjgnuaR7O8AkEmSYZI2a5qG30167Ws5W9jLvFl6uwDC56tQyXYdkNre16tSX6UVGioGaIjqYF7nSJGlslBkPbNvERQZVdLPGJ4lMIOHnejS5axCZERwsFEBSNPFjU69mZfTdbNg51tpKL50v7MPqYo5YNmr13bzPEuMYVIi/ni1N0bgpTNUW4UoGRuNVQsWC1DAAYoS3KyA41byx6PNX4P3rqWClj5KmRWnnGmM5AaXWcXBQ4V8T5ogyURUW4UBIVeGVkcf9+cnFW2hV2WJxbtOEcZTGrL/w8dHtrL2p8YInlSJ2KT+3FfL4MN9Meb8Q95F7u5R623JM3cy+p+QbcJ9SQeyGitqNO6yTJnnsQjPKYIgQc1YS6Kuc+GepplHE+1waStlUlGLcVBDiARnoLGtmYRvYGCcObadTwTWhMqCGNipCBGOWURla8DaVLLBIP4GUVbMZistOzyOJ87aytZBKvIUIBqdQds8jHLKpvKUam8efgQtCjMhZxiArdibENVWhD7UJkstOjlCLVAoVJ7WRlNOuZ7G31TKb5stI6lXtvpQNLiTR3zKS4nR7h1iUV9yEl3WUStkzCfiYTasgkj9LKS6rs0pRgcaxiL6S8omC8A5HRKBjp+HfNElsYajKVSMx27z0OC1SlcpJql4Hwz1EdTisFoayLfZUy5q3gRgxA0eUb6Ue+qKIQPfNQsuAUkeGAgPFtwNgrAyZv1wNhbwGB/QHTZk/A3ij9hBoGTDEzYJFvupMxpXU4XDIaUPZYHzIWlSHj4s1TsiirylhGlFTGBytCzn1afdADFfWKRjtIOhGlE7S84x6oxtybb1l2hFAkHssO475HZdxjAzTS7JQdmJrITOkpkoyvtFGoSqc87ZnsbfVMpvmeU+ri/CowBTQYQe+47Ogxk0D2Ukn3ypjup5JpdWjd6VEDKhXApg/6pmkLVFdiJRBGqjjKcJIP1FOdsUiJGaqYT9FKLFYALp1BKllaix1TVxmMcd7B1g/PQyw7AClj8ABoYx1RzJVa81KLHBRd7iOGq+DORKDWxwMjthXtJfFYte628JjbdQp1iPgN21N42DZibH/EEmoYMUFhR/y6O40oLMM+UskF5QoLQzyNbKnEn2HY1OYkyIxnXbCt4paVLA+2MGKIYt1a1jIuYuIICUrZoOMxfIuS/cHgBiVj7Ah2eRW7vAOpvMDokgylgA1RtGs1igSSkjSIYJ0ssfzlKE7G+2KILDxT2kU2JJSeGF7J3EM8Ig9RIq1WaLBWiYQSFdNYEViGSvG4aYNxviBcpuuI0fEuggfFA9SoX6vGeEVOd+WhGrP6QbJSfDs5kkNVqBgADOuGokYLMTh56K4xMYfVNJ48mMWrIKlKVfbsIcgY2FVFdLBSzkcONdEVCcLCNlIKrRg1WErhUmgHL4tKxvMKkxK7IARlMhAoNq5RPKI48bbrnKxCRfDgfIaifYnqUbqTbYX3qfRdwpdCeobdl2coRsZc8Kg/QPGIqL+AzZ14EW+tGUjq8VFAR5RxEvs/jscjWKiMMDRDcanGGSKSCgkHle4t0le6dN6RDCXGBVukHCkkt97qdOwg2FW5cCxHKT5ei0dUZYnQ6aBYacwVokXuoVRqvC8ZUaVQIVUZS2goQVGZh0sxNs7h5GGpPaXpYEQwzT2eTHNl7OQwdCgb724xXGUpgJiKCpujuBhLI3koy5KzeHTD3wIbmJY5G4aJMRsJVRnHXWqghpD4bYlDjjI7FS15aCyWv1RziRUar98qk2GXb8M8SVEmIdD0kUwRvOM7R7g9oNaA2hYbsrfYYLVZX6ybdmGXM9/UaA7nhGlxUS8bdxr8LH7PilPv9Z+0StuuUfHowvYrGjz+H1w+mUTpGAAA.b00da5fc\nCQ2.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.ad895c44\nCQ2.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.dafa6498\nCQ2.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.ea02d3f8\nCQ2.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.7da799e2\nCQ2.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.b3c169f1\nCQ2.H4sIAAAAAAAAA62WS28jRRDHv0o0ewmSFfX7kSPiyInHKYmsnu4er5XxjBmPsxuiSOwCEhuxAkFWCIQEiAtoxREh7QrthwF7N9+C6nnY49gJhI3m4Jly/auqf1XdMyeRzZ2Pdk+iFOFoN7rri3xnlB/5d4aDu+X2G/vZbVmiHqQg16d4K7+X3ULONkyVkkLKO1sXT/6YPT9bU/E1Ge1a3vZJ7VNFYuvF0+v1tRPpmt4frz5fFWeDE24L4euFLBYyMcfb+9G7fmJGfj9aD8LaIKLiMj9/Pv/6bPbl49kXT7f2ozcLc7gfbc2++hwe3iv8AB5efvfJxc8//P3s2cVv53999HA/u7M1e/HpxY+fvXz67ez7X+ZPfof/5t88uHh4Nn/0+NXHf9YxK9cr22TK0tjD7TZjKOq0V81iv/BHi3nEzdDgppO46QNuMOBmJbgSj8apL72Ldvcqda2tlbWuVh2Ab+ENePZNCVqpGVaEI9aL/P1xXpQhfX23dOFUE6JFLxoA2P6RLybDPAOEZEdC2OE43CK6g3YwpjtEgW1STp3PQB1pRJDeenX+0/zRi/mDX+G/8sP+aJhNSz+JdhHUPvAjuBOyV/UVJOkwM6FcMyn7E3MUFoUgpE+9DUWl/sintak05WTB6ySKPShAHSJzWGjqTTGpQPmiyMMtiBIzTGtj4j04D2rrsABtpaipEIwVDTUNs7I/Mvc7aYOpjlWVOE7Ncaixq0pzCLu315gkBrxJwDIeHkJxPQkXyG1CHQ927ZiSVCZEQoP2uoHAOYrAlwd/HntCOVgINohQYxmKDg6qbP3YTOAoA9+o8GNocD+buoGvyyymGdyQCligEOKWxXQwSP3S7bQZt1WM4rUxEoT4zTHWqlWMmssa4yA3kLtHeiJQEVYLYsHsvMAASBm+pFjHaSlW/kxpTMLeIJ4oaYgw8pYp0ssU6UaKeEGRdCiSzRQpUusU8YIi3kyxUq1QJEjg1WGkcMHyVIy4DocFDBaSNkaadDDCOELhYfcej+GH1RrHBINs0AMmtUMcwcNSQwjf1C+MLZbhkLCaK5dQE9OOqKq47RftQa3KGpOI0F9HpDaaOneDfrFFv+iV/WKX+yVfc+qpYoLfeOpbVadfYOKqOTzumTQN5KujQ3knaYASx5gmiGqmW4htmBZi5S8SpaqXQEyIpYiJhN7y0PObDj36d4iKoP8BsVKtQpSE1eP7wTQv4Rc3o4gIicO7RsZecsypkB2KVZzlKMKDJ5LgsEecQbHglhtyyxTFZYpoSREtKfIFRX4NxQ3w6AIe3QiPC8Euw4Pzsrv3ZfMySjjSYRtj66VOrNS2w06rBvgwqz4EgLhq51CGE4MR5il2npOliiPOVk4MBeMeTgCRyESDORGOW+tizTsizFF3g4R3axgyoi0PBUgtE2ecS2RXo+jlTQUaohwnKCxJYBFrqiHAUkOYqJdU+MQXPrMNCxBKpYwLfznkKMJOSdYRUkVqoc1T+G6CUVJwFkaxRcjHoUJkmYBFJbQjYqw5phPoJOQJJ25EHPc6vLoMkzSm3sbdArnsShRcIMHOiCqLIESoOHYCdSRVt5et5bAtAhioLFH1q0BQFjsI8N/HHKPFnKMNc45PYdDLaZkXQ5P2XZ5BOPDxvWiapbk9hC+88B0YXPfaT8HYFCWQgxIWH5/49B9p5PP3vw0AAA==.2cb20269\nCQ2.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.dfeb1c10\nCQ2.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.ee1b0f70\nCQ2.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.8b596b6f\nCQ2.H4sIAAAAAAAAA82Xz2/cRBTH/5WVuRRpFc0ve+xIXBCIC3CAcspGq7E93rjx2ivbmzZEkUJVqbSCQ1V6KRGnquJYJBCoreCPobttT/0XeDNjb7zrTWATH1gpK+fte9837zMzb8ZHVpCF0to+shKErW1rT+bZ1jg7kF/Eo73y2vuDtCuL1YcU5OIUH2U30w5y1jI6JYWU7/XePvp99uJ+K8puhdGm5VMZGR+txNqDpxfHGyfSNH01Wf7/PJ01TrgeiN0eyKKQQhxeG1hfykKM5cBqi7BaxDl/KkRZimAfZD7Mxf46EbvleT2XowvT8XY60lL5JMvTM5VzzP+Zmp493FL7LNtfk2PJuoheDN9dS0umcnzY+6Cnf4niNPxcilwW5cfKvopTO68v4v+kQ+qSPSg5yvJe3IvTXi7SkYR53x6kPfi0USxZmxsQo7YObelU22KNdsu8mOhznHVSrHf9qz9OXv/469u73795cvfdy8fze3/Ovn02Pz1589eD14/vzB/99ur583cvv5s9vT3/6XR+es9YZs9+mf/wYv7w/t8ntwfpIL25Fyeydz2fymrU/4rZOu7rvjrM5cGit+KqAeKqK+Gqp+BqS+NqV+Jqu+Bq3eFqMnAFE1f1YZ1kPElkKUNre0dnMTlMBqNv1I22UTa6RtVo7oJSLgXoDEUJytxj2CW27fQteWuS5aUqwjydudjUI4yxvjWCVjM8kHkRZylgJ1sqRTxRj4huoS2M6RZVgyrKaShTiLZuiBt7HiLY7s0e/Dx7+M3s6RP4vfx6OI7TaSkLaxtBdSM5LlQqu6/3HsQlcSrUmEVRDgtxoOpGoCsTGaiRJfJAJsZUirJYoD+yfJieIUQraZALEpixQrOUeZ6pRwiKRJxUT1KC88g8xznE6giDhmDscUCzF6flcCxuNdIqk1HQQ5wk4lCNsRmVZCC7s9M0FVCS1Ud9G/4s25eEqgljDmeIeUGArd1dHTf0RQFnNfhauZzAfA3TaTiSJmE+TU1BULqqh6unfDoaJfLM7bhag8tAnCsDIQjxzYGYqCUgxlQDcRQQ5nqYqOXjOwRJ7NuB1zEQugqEdgDEvsQKMVErQOzGCqEKiBsIEanN7NtOSFwRRrxjIGwVCL8iEOoy7nibAqmjGkBqUw2EKyBO5Lq603HfEZHvBhx1DMTueoVAHS6yLwFERy0D0aalFSIJJ1gdAJEIuee4xOl6hThdN1VVB924h9RRK0AoX2mqnIScSLBQhogfOQELOwbCV4F4VwRi29zmdFMgdVQDSG2qgXgKSMgICRBYHBnSEIfM7nqFuKtAMLo6EYdchoiOWiaiTTURGJk6eCURIdZdRAQedbnDOkbidd1FVCEOuQwRFbVCRJmWzxkbMcfWa4SELqfU73iNqNtst12EU0SdjQ/eOqoBpDYtdxHmEqTun/BtY+YGcE/rFkjrrtrYM2gdEHoBEHQJDnDZWuXAMHCI9GGSW3Al05cy4oQuCsAoscuI77shXMr6ixDGGyHMnNKIRlioHsyxIzzkQwtqhqjEixDXhFApglAd7JHr+SAKl78NgNMFcLQWOBAvp2WWxyIZhlkKauAj+9Y0TbJgH14n1EuHct2p3zt8kZfwjgMjWLzu4ON/AG/dz1JDEwAA.e15cac27\nCQ2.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.fdf9b962\nCQ2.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.391e2cbb\nCQ1.eyJjb21wbGV0ZWQiOlsibDAxIiwibDAyIiwibDAzIl0sImNyZWF0ZWRfYXQiOjE3OTQxODI0MDAsImV4cG9ydCI6eyJleHBvcnRlZF9hdCI6MTc5NTMwNTYwMCwiaXAiOiIyMDMuMC4xMTMuOTkiLCJzdHVkZW50IjoiOTAyMTMg6IiK54mI5ris6KmmIiwidHpfbWludXRlcyI6NDgwfSwiZ2VtcyI6MzcsInN0YXRzIjp7ImwwMSI6eyJjbGVhcnMiOjEsInJ1bnMiOjIsInN0YXJzIjo3fSwibDAyIjp7ImNsZWFycyI6MSwiZXJyb3JzIjoxLCJmYWlscyI6MiwicnVucyI6NCwic3RhcnMiOjF9LCJsMDMiOnsiY2xlYXJzIjoxLCJydW5zIjoxLCJzdGFycyI6N319LCJ2ZXJzaW9uIjoxfQ==.244e13e0\n";
+// 程式地城冒險 · 教師儀表板 — core (parsing, verification, analysis).
+// Pure functions only: no DOM. All student data stays in the browser.
+const CQT = (() => {
+  'use strict';
+
+  // ------------------------------------------------------------ labels
+  const KINDS = {
+    indent: { label: '縮排錯誤', group: 'syntax', tip: '用投影示範「冒號後面下一行要縮排 4 格」，請學生用 Tab 或空白對齊，並比較同一區塊的開頭位置。' },
+    colon: { label: '少了冒號', group: 'syntax', tip: '提醒 for / while / if / def 這一行結尾都要有冒號「:」，可以讓學生先念出「這行是開頭」再寫內容。' },
+    paren: { label: '括號不成對', group: 'syntax', tip: '請學生每寫一個「(」就先補上「)」，再把游標移回中間填內容。' },
+    quote: { label: '引號不成對', group: 'syntax', tip: '說明字串要用一對引號包住，例如 "Sesame"，並對照有無引號的差別（變數 vs. 字串）。' },
+    fullwidth: { label: '全形符號', group: 'syntax', tip: '確認輸入法已切回英文半形；全形括號、逗號、空白都會造成錯誤。' },
+    syntax: { label: '其他語法錯誤', group: 'syntax', tip: '請學生讀錯誤訊息中的行號，從那一行往上找少寫或多寫的符號。' },
+    locked: { label: '用了未解鎖的指令', group: 'syntax', tip: '學生可能直接複製外部答案；請他回到這關介紹的指令完成。' },
+    unquoted: { label: '字串少了引號（名字被當成變數）', group: 'semantic', tip: '學生把敵人名字或密語寫成 hero.attack(Treg)。請對照 "Treg"（字串）與 enemy（變數）的差別：有引號是「名字本身」，沒引號是「裝東西的盒子」。' },
+    reference: { label: '名稱未定義（拼字）', group: 'semantic', tip: '多半是拼字或大小寫錯誤（hero / Hero、moveright）。請學生對照指令晶片的拼法。' },
+    name: { label: '名稱錯誤', group: 'semantic', tip: '檢查變數是否先指定再使用。' },
+    type: { label: '型別或參數錯誤', group: 'semantic', tip: '例如步數加了引號、清單用錯括號。請學生說明每個值是數字、字串還是清單。' },
+    attribute: { label: '屬性或方法錯誤', group: 'semantic', tip: '確認「物件.方法()」的寫法，例如 enemy.health、hero.attack(enemy)。' },
+    runtime: { label: '其他執行錯誤', group: 'semantic', tip: '請學生讀錯誤訊息與提示，必要時一對一追蹤程式。' },
+    loop: { label: '無限迴圈／遞迴', group: 'loop', tip: '請學生說出「迴圈什麼時候會停」，檢查 while 條件是否會變成 False、是否需要 break。' },
+    wall: { label: '撞牆（步數或方向）', group: 'logic', tip: '請學生先在紙上或地圖上數格子、畫路線，再對照程式的步數。' },
+    door: { label: '沒開門就前進', group: 'logic', tip: '提醒「先走到石門前，再 say 密語，門開了才前進」的順序。' },
+    blocked: { label: '被敵人擋住', group: 'logic', tip: '先打倒敵人再前進；可搭配 while enemy.health > 0。' },
+    guard: { label: '被巡邏守衛發現', group: 'logic', tip: '每走一格前檢查下一回合的視野；等待的目前格子也要安全。' },
+    spikes: { label: '踩到尖刺', group: 'logic', tip: '多走或少走了一格；請學生用重播逐步對照。' },
+    far: { label: '攻擊距離不足', group: 'logic', tip: '必須站在敵人旁邊才能攻擊；請學生先確認英雄的位置。' },
+    goals: { label: '目標未完成', group: 'logic', tip: '程式結束了但還有寶石或敵人；請學生對照左上角的目標清單。' },
+    lines: { label: '超過行數限制', group: 'abstraction', tip: '學生還在逐行硬寫；請他找出重複的部分，改用參數、迴圈或函式。' },
+    fail: { label: '其他失敗', group: 'logic', tip: '請學生用重播找出失敗的那一步。' },
+  };
+  const GROUPS = {
+    syntax: { label: '語法', color: '#c2453d' },
+    semantic: { label: '語意／型別', color: '#d9822b' },
+    loop: { label: '迴圈控制', color: '#7a4fb5' },
+    logic: { label: '邏輯／路徑', color: '#2f6fb0' },
+    abstraction: { label: '抽象化（行數）', color: '#2f8f6b' },
+  };
+  // Flag thresholds (研究原則：旗標只是「需要老師確認的線索」，門檻偏保守並一律附上原始數據).
+  const THRESHOLDS = {
+    breakGap: 15 * 60,      // 兩次執行間隔超過 15 分鐘視為下課／離開，不計入投入時間
+    stuckRuns: 5,           // 同一關執行 5 次仍未過關 → 卡關
+    rerunLevel: 2,          // 單關連續未修改重跑 ≥ 2 次（與遊戲內防呆提醒相同門檻）
+    rerunTotal: 5,          // 全部關卡累計未修改重跑 ≥ 5 次
+    fastGap: 25,            // 上一關結束後 25 秒內第一次執行就過關
+    fastStreak: 4,          // 連續 4 關以上
+    paceLevels: 5,          // 有執行紀錄可佐證的完成關數 ≥ 5 才判讀投入時間
+    paceSecondsPerLevel: 60, // 平均每關估計投入 < 60 秒
+    paceOneShot: 0.8,       // 且 ≥ 80% 的關卡是第一次執行就過關
+    resilientTries: 8,      // SEL：同關失敗＋錯誤 ≥ 8 次後仍通關，視為「高韌性逆轉」候選
+    independentHint: 1,     // SEL：最深提示層 ≤ 1 視為獨立通關，≥ 2 視為依賴提示
+  };
+  const kindInfo = (k) => KINDS[k] || { label: k || '未分類', group: 'logic', tip: '' };
+
+  // ------------------------------------------------------------ hashing
+  function md5Hex(bytes) {
+    const K = new Int32Array(64);
+    for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0;
+    const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+    const len = bytes.length;
+    const blocks = ((len + 8) >>> 6) + 1;
+    const w = new Int32Array(blocks * 16);
+    for (let i = 0; i < len; i++) w[i >> 2] |= bytes[i] << ((i % 4) * 8);
+    w[len >> 2] |= 0x80 << ((len % 4) * 8);
+    w[blocks * 16 - 2] = len * 8;
+    let a0 = 0x67452301, b0 = 0xefcdab89 | 0, c0 = 0x98badcfe | 0, d0 = 0x10325476;
+    for (let o = 0; o < w.length; o += 16) {
+      let A = a0, B = b0, C = c0, D = d0;
+      for (let i = 0; i < 64; i++) {
+        let F, g;
+        if (i < 16) { F = (B & C) | (~B & D); g = i; }
+        else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+        else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+        else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+        const s = S[(i >> 4) * 4 + (i % 4)];
+        const x = (A + F + K[i] + w[o + g]) | 0;
+        A = D; D = C; C = B;
+        B = (B + ((x << s) | (x >>> (32 - s)))) | 0;
+      }
+      a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0;
+    }
+    let hex = '';
+    for (const v of [a0, b0, c0, d0]) for (let i = 0; i < 4; i++) hex += ((v >>> (i * 8)) & 255).toString(16).padStart(2, '0');
+    return hex;
+  }
+
+  const SHA_K = (() => {
+    const k = new Uint32Array(64);
+    let n = 2, found = 0;
+    while (found < 64) {
+      let prime = true;
+      for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+      if (prime) { const c = Math.cbrt(n); k[found++] = Math.floor((c - Math.floor(c)) * 4294967296); }
+      n++;
+    }
+    return k;
+  })();
+  const SHA_H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+
+  function sha256Hex(text) {
+    const bytes = new TextEncoder().encode(text);
+    const len = bytes.length;
+    const total = ((len + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[len] = 0x80;
+    const bits = len * 8;
+    const view = new DataView(buf.buffer);
+    view.setUint32(total - 8, Math.floor(bits / 4294967296));
+    view.setUint32(total - 4, bits >>> 0);
+    const h = SHA_H.slice();
+    const w = new Uint32Array(64);
+    const rot = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let o = 0; o < total; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, hh] = h;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rot(e, 6) ^ rot(e, 11) ^ rot(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (hh + S1 + ch + SHA_K[i] + w[i]) >>> 0;
+        const S0 = rot(a, 2) ^ rot(a, 13) ^ rot(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h[0] = (h[0] + a) >>> 0; h[1] = (h[1] + b) >>> 0; h[2] = (h[2] + c) >>> 0; h[3] = (h[3] + d) >>> 0;
+      h[4] = (h[4] + e) >>> 0; h[5] = (h[5] + f) >>> 0; h[6] = (h[6] + g) >>> 0; h[7] = (h[7] + hh) >>> 0;
+    }
+    return h.map((v) => v.toString(16).padStart(8, '0')).join('');
+  }
+
+  // ------------------------------------------------------------ decoding
+  const CODE_RE = /CQ[12]\.[A-Za-z0-9+/=]+\.[0-9a-f]{8}/g;
+
+  /** Finds every progress code in arbitrary text (pasted, CSV, TXT, JSON). Line breaks inside codes are tolerated. */
+  function extractCodes(text) {
+    const compact = String(text).replace(/\s+/g, '');
+    return compact.match(CODE_RE) || [];
+  }
+
+  function base64Bytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function inflate(bytes, format) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  /** Decodes one progress code. Returns {ok, reason, data, format, code}. */
+  async function decodeCode(code) {
+    const parts = code.split('.');
+    if (parts.length !== 3) return { ok: false, reason: '格式不正確', code };
+    const [prefix, payload, sum] = parts;
+    if (md5Hex(new TextEncoder().encode(payload)).slice(0, 8) !== sum) {
+      return { ok: false, reason: '檢查碼不符：進度碼複製不完整，或內容被修改過', code };
+    }
+    try {
+      const bytes = base64Bytes(payload);
+      const text = prefix === 'CQ1' ? new TextDecoder().decode(bytes) : new TextDecoder().decode(await inflate(bytes, 'gzip'));
+      const data = JSON.parse(text);
+      if (!data || typeof data !== 'object' || Number(data.version) !== 1) return { ok: false, reason: '進度碼版本無法辨識', code };
+      return { ok: true, data, format: prefix, code };
+    } catch (error) {
+      return { ok: false, reason: '進度碼內容無法解壓縮或解析', code };
+    }
+  }
+
+  const int = (v, lo = 0, hi = 4e9) => Math.min(hi, Math.max(lo, Math.floor(Number(v) || 0)));
+
+  function normRow(row) {
+    if (!Array.isArray(row) || row.length !== 8) return null;
+    const t = Number(row[0]);
+    const tValid = row[0] != null && !(typeof row[0] === 'string' && row[0].trim() === '') && Number.isSafeInteger(t) && t >= 0 && t <= 4e9;
+    return { t: int(row[0]), t_valid: tValid, o: String(row[1]), k: String(row[2] || ''), line: int(row[3]), lines: int(row[4]), hint: int(row[5], 0, 9), fp: String(row[6] || ''), h: String(row[7] || ''), raw: row };
+  }
+
+  /** Verifies a level's hash chain. Returns 'ok' | 'broken' | 'none' and the first bad index. */
+  function verifyChain(levelId, stat, salt) {
+    const log = stat.log;
+    if (!log.length) return { chain: 'none', brokenAt: -1 };
+    let prev = stat.log_base || '';
+    for (let i = 0; i < log.length; i++) {
+      const r = log[i];
+      const fields = [r.raw[0], r.raw[1], r.raw[2], r.raw[3], r.raw[4], r.raw[5], r.raw[6]].map((v) => String(v));
+      const expected = sha256Hex(`${prev}|${levelId}|${fields.join(',')}|${salt}`).slice(0, 10);
+      if (expected !== r.h) return { chain: 'broken', brokenAt: i };
+      prev = r.h;
+    }
+    return { chain: 'ok', brokenAt: -1 };
+  }
+
+  /**
+   * Student number at the start of the name. School prefixes such as "jajh" or "S"
+   * (any letters, any case, optional - _ . : or space) are dropped, so
+   * "[去識別學生]", "[去識別學生]" and "[去識別學生]" are the same seat in the same class.
+   */
+  function parseSeat(name) {
+    const m = String(name).trim().match(/^(?:[A-Za-z]{1,6}[\s_\-.:]*)?(\d{4,})/);
+    return m ? m[1] : '';
+  }
+
+  /** Builds a student record from decoded data. levels = LEVELS_META.levels. */
+  function buildStudent(decoded, levels, sourceLabel) {
+    const data = decoded.data;
+    const ex = data.export && typeof data.export === 'object' ? data.export : {};
+    const name = String(ex.student || '').trim() || '（未填姓名）';
+    const salt = String(int(data.created_at));
+    const completed = new Set((Array.isArray(data.completed) ? data.completed : []).map(String));
+    const stats = {}, side_stats = {};
+    const side = ["s01", "s02", "s03", "s04", "s05"].map((id) => ({id}));
+    let chainOk = 0, chainBroken = 0;
+    for (const lv of levels.concat(side)) {
+      const raw = data.stats && data.stats[lv.id];
+      if (!raw || typeof raw !== 'object') continue;
+      const st = {
+        runs: int(raw.runs), errors: int(raw.errors), fails: int(raw.fails), clears: int(raw.clears),
+        best_lines: int(raw.best_lines), first_clear: int(raw.first_clear), last_played: int(raw.last_played),
+        stars: int(raw.stars, 0, 7), hints: int(raw.hints), hint_max_level: int(raw.hint_max_level, 0, 9), repeat_nudges: int(raw.repeat_nudges), struggle_nudges: int(raw.struggle_nudges), feeling: int(raw.feeling, 0, 3),
+        log: (Array.isArray(raw.log) ? raw.log : []).map(normRow).filter(Boolean),
+        log_base: String(raw.log_base || ''), log_drop: int(raw.log_drop),
+        item_peeks: int(raw.item_peeks), dos_prevented_count: int(raw.dos_prevented_count),
+        run_meta: (Array.isArray(raw.run_meta) ? raw.run_meta.slice(-20) : []).filter((m) => m && typeof m === 'object').map((m) => {
+          const run = metaNumber(m.run, 1), t = metaNumber(m.t, 0);
+          return { run: run == null ? 0 : run, t: t == null ? 0 : t, run_valid: run != null, t_valid: t != null, item_peeks: int(m.item_peeks), game_version: String(m.game_version || '').slice(0, 12), runtime_id: String(m.runtime_id || '').slice(0,40), session_id: String(m.session_id || '').slice(0,40), lesson_id: String(m.lesson_id || '').slice(0,40), variant: String(m.variant || '').slice(0,40), hero: String(m.hero || '').slice(0,40) };
+        }),
+      };
+      Object.assign(st, verifyChain(lv.id, st, salt));
+      if (lv.id.startsWith('s')) side_stats[lv.id] = st;
+      else {
+        if (st.chain === 'ok') chainOk++;
+        if (st.chain === 'broken') chainBroken++;
+        stats[lv.id] = st;
+      }
+    }
+    const code = {};
+    if (data.code && typeof data.code === 'object') for (const k of Object.keys(data.code)) code[k] = String(data.code[k]);
+    const seat = parseSeat(name);
+    return {
+      key: seat || name, name, seat, klass: seat.length >= 5 ? seat.slice(0, seat.length - 2) : '未分班',
+      ip: String(ex.ip || ''), exportedAt: int(ex.exported_at), tz: Number(ex.tz_minutes) || 0,
+      version: gameVersion(ex.game_version) || (decoded.format === 'CQ1' ? '≤2.3' : ''), format: decoded.format,
+      createdAt: int(data.created_at), gems: int(data.gems), completed, stats, code,
+      research_id: /^[0-9a-f]{32}$/i.test(data.research_id || '') ? String(data.research_id).toLowerCase() : '',
+      v3_known: Array.isArray(data.side_quests),
+      side_quests: (Array.isArray(data.side_quests) ? data.side_quests : []).filter((id) => ['s01','s02','s03','s04','s05'].includes(id)),
+      side_completed: (Array.isArray(data.side_completed) ? data.side_completed : []).filter((id) => ['s01','s02','s03','s04','s05'].includes(id)),
+      side_stats,
+      code_variant: Object.fromEntries(Object.entries(data.code_variant && typeof data.code_variant === 'object' ? data.code_variant : {}).filter(([id, tag]) => codeVariantAllowed(id, tag)).map(([id, tag]) => [id, String(tag)])),
+      chainOk, chainBroken, hasLog: decoded.format === 'CQ2', sources: [sourceLabel], submissions: 1,
+    };
+  }
+
+  /** Merges students with the same seat (or the same name when there is no seat), keeping the latest export. */
+  // 教師端班級標記，不寫入 CQ1/CQ2 或 HASH。空白時回到原本推斷。
+  function assignClass(student, value) {
+    const manual = String(value || '').trim().slice(0, 40);
+    const inferred = student.inferred_class == null ? student.klass : student.inferred_class;
+    return { ...student, inferred_class: inferred, manual_class: manual, klass: manual || inferred };
+  }
+  // 班級來源：teacher＝老師指定；inferred＝依學號推測（學校學號不一定對應真實班級）；none＝無法推測。
+  function classSource(student) {
+    if (student.manual_class) return 'teacher';
+    return student.klass && student.klass !== '未分班' ? 'inferred' : 'none';
+  }
+  function mergeStudents(list) {
+    const map = new Map();
+    for (const s of list) {
+      const old = map.get(s.key);
+      if (!old) { map.set(s.key, s); continue; }
+      const latest = s.exportedAt >= old.exportedAt ? s : old;
+      // 最新匯出決定學習資料；最近一次教師指定決定班級。重新匯入空白班級不會抹掉標記。
+      const manual = s.manual_class || old.manual_class || '';
+      const keep = assignClass(latest, manual);
+      keep.submissions = old.submissions + s.submissions;
+      keep.sources = old.sources.concat(s.sources);
+      map.set(s.key, keep);
+    }
+    return [...map.values()].sort((a, b) => (a.seat || a.name).localeCompare(b.seat || b.name, 'zh-Hant'));
+  }
+
+  // ------------------------------------------------------------ analysis
+  const BREAK_GAP = THRESHOLDS.breakGap;
+
+  /**
+   * Estimated engaged seconds across ALL levels: every run of every level on one
+   * timeline, adding gaps shorter than BREAK_GAP. Time spent reading a new level
+   * before its first run therefore counts (v2.4 only counted gaps inside a level,
+   * so a student who cleared every level on the first run showed 0 minutes).
+   */
+  function engagedSeconds(stats) {
+    const times = [];
+    for (const st of Object.values(stats)) for (const r of st.log) times.push(r.t);
+    times.sort((a, b) => a - b);
+    let total = 0;
+    for (let i = 1; i < times.length; i++) {
+      const gap = times[i] - times[i - 1];
+      if (gap > 0 && gap < BREAK_GAP) total += gap;
+    }
+    return { seconds: total, rows: times.length };
+  }
+
+  function levelFacts(st, cleared) {
+    const log = st.log;
+    const firstS = log.findIndex((r) => r.o === 's');
+    let attemptsToPass = null;
+    if (cleared) attemptsToPass = firstS >= 0 ? firstS + 1 + st.log_drop : (st.runs || 1);
+    const kinds = {};
+    let unchanged = 0, seconds = 0, hintBeforePass = false, hintMax = 0;
+    for (let i = 0; i < log.length; i++) {
+      const r = log[i];
+      if (r.o !== 's' && r.k) kinds[r.k] = (kinds[r.k] || 0) + 1;
+      if (i > 0) {
+        const p = log[i - 1];
+        if (r.fp && r.fp === p.fp && p.o !== 's') unchanged++;
+        const gap = r.t - p.t;
+        if (gap > 0 && gap < BREAK_GAP) seconds += gap;
+      }
+      if (r.hint && (firstS < 0 || i <= firstS)) hintBeforePass = true;
+      if (r.hint > hintMax) hintMax = r.hint;
+    }
+    hintMax = Math.max(hintMax, st.hint_max_level || 0);
+    return { attemptsToPass, kinds, unchanged, seconds, hintBeforePass, hintMax, firstT: log.length ? log[0].t : 0, lastT: log.length ? log[log.length - 1].t : st.last_played };
+  }
+
+  const normCode = (text) => String(text || '').split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim() !== '').join('\n');
+
+  const FEELINGS = { 1: '順利', 2: '有點卡但解開了', 3: '差點放棄' };
+  const versionNum = (v) => { const m = /^(\d+)\.(\d+)/.exec(String(v || '')); return m ? Number(m[1]) + Number(m[2]) / 100 : null; };
+  // Game versions are descriptive metadata. Keep only the documented numeric form or the CQ1 legacy marker.
+  const GAME_VERSION_RE = /^(?:[0-9]{1,2}\.){1,3}[0-9]{1,3}$/;
+  const VERSION_MEANING = '遊戲版本＝最新匯出版本；事件版本只採 run+t 唯一匹配，未知不倒填';
+  const EVENT_VERSION_STATUS = Object.freeze({ matched: 'matched', missing: 'missing', ambiguous: 'ambiguous', invalid: 'invalid' });
+  const gameVersion = (v) => {
+    const s = String(v == null ? '' : v);
+    return GAME_VERSION_RE.test(s) || s === '≤2.3' ? s : '';
+  };
+  const metaNumber = (v, min) => {
+    if (v == null || (typeof v === 'string' && v.trim() === '')) return null;
+    const n = Number(v);
+    return Number.isSafeInteger(n) && n >= min && n <= 4e9 ? n : null;
+  };
+  const MAIN_VARIANT_RE = /^v3\.0-l(?:06|07|14|16)-[012]$/;
+  const SIDE_VARIANT_RE = /^v3\.0\.2-s(?:01|02|03|04)$/;
+  const codeVariantAllowed = (id, tag) => {
+    const value = String(tag || '');
+    if (String(id) === 'l18') return /^v3\.0\.24-l18-[AB]$/.test(value);
+    if (String(id) === 's05') return value === 'v3.0.8-s05';
+    return ['l06', 'l07', 'l14', 'l16'].includes(String(id)) ? MAIN_VARIANT_RE.test(value) : ['s01', 's02', 's03', 's04'].includes(String(id)) && (SIDE_VARIANT_RE.test(value) || (String(id) === 's02' && value === 'v3.0.5-s02'));
+  };
+  function eventVersionInfo(st, row, index) {
+    const logLength = Array.isArray(st && st.log) ? st.log.length : 0;
+    const runs = Number(st && st.runs);
+    const expectedRun = Number.isSafeInteger(runs) ? runs - logLength + Number(index) + 1 : 0;
+    const rowTime = row && row.t_valid === false ? null : metaNumber(row && row.t, 0);
+    if (expectedRun < 1 || rowTime == null) return { status: EVENT_VERSION_STATUS.missing, meta: null, version: '' };
+    const candidates = (Array.isArray(st && st.run_meta) ? st.run_meta : []).filter((m) => {
+      const run = m && m.run_valid === false ? null : metaNumber(m && m.run, 1);
+      const t = m && m.t_valid === false ? null : metaNumber(m && m.t, 0);
+      return run === expectedRun && t === rowTime;
+    });
+    if (candidates.length > 1) return { status: EVENT_VERSION_STATUS.ambiguous, meta: null, version: '' };
+    if (!candidates.length) return { status: EVENT_VERSION_STATUS.missing, meta: null, version: '' };
+    const meta = candidates[0], version = gameVersion(meta.game_version);
+    if (!version) return { status: EVENT_VERSION_STATUS.invalid, meta, version: '' };
+    return { status: EVENT_VERSION_STATUS.matched, meta, version };
+  }
+  // Alias retained as the explicit join API name used by teacher/research code.
+  const matchRunMeta = eventVersionInfo;
+  const versionSort = (a, b) => {
+    const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d;
+    }
+    return String(a).localeCompare(String(b));
+  };
+  const eventFilter = (options) => {
+    const value = typeof options === 'string' ? options : options && options.eventVersion;
+    return value === 'unknown' || value === 'all' || gameVersion(value) ? value : 'all';
+  };
+  const keepEvent = (info, filter) => filter === 'all' || (filter === 'unknown' ? info.status !== EVENT_VERSION_STATUS.matched : info.status === EVENT_VERSION_STATUS.matched && info.version === filter);
+  function versionInventory(studentsOrResult, levels, options = {}) {
+    const students = Array.isArray(studentsOrResult) ? studentsOrResult : (studentsOrResult && Array.isArray(studentsOrResult.students) ? studentsOrResult.students : []);
+    const ids = Array.isArray(levels) ? new Set(levels.map((lv) => typeof lv === 'string' ? lv : lv.id)) : null;
+    const includeSide = options && options.includeSide === true;
+    const counts = {}, statusCounts = { matched: 0, missing: 0, ambiguous: 0, invalid: 0 };
+    let total = 0;
+    for (const s of students) for (const [id, st] of Object.entries(includeSide ? { ...(s.stats || {}), ...(s.side_stats || {}) } : (s.stats || {}))) {
+      if (ids && !ids.has(id) && !(includeSide && String(id).startsWith('s'))) continue;
+      (st.log || []).forEach((row, i) => {
+        const info = eventVersionInfo(st, row, i);
+        total++; statusCounts[info.status] = (statusCounts[info.status] || 0) + 1;
+        if (info.status === EVENT_VERSION_STATUS.matched) counts[info.version] = (counts[info.version] || 0) + 1;
+      });
+    }
+    const versions = Object.keys(counts).sort(versionSort);
+    return { versions, counts, statusCounts, total, unknown: total - statusCounts.matched };
+  }
+  /**
+   * SEL 行為觀察（只用既有欄位與選填的 feeling，不改動雜湊鏈）。
+   * 盲目重跑改善率：連續兩次「相同程式且都未過關」之後，下一次執行是否改了程式。
+   * 高韌性逆轉：同關失敗＋錯誤 ≥ resilientTries 次，之後通關，且最深提示層 ≤ independentHint。
+   * 提示層數在 v2.5 以前沒有紀錄，hintKnown=false 時高韌性名單只能視為上限。
+   */
+  function selOf(s, levels) {
+    const out = { blindEvents: 0, blindImproved: 0, asked: 0, answered: 0, hintUsed: 0, helpAfterFail: 0, hintFirst: 0, resilient: [], independent: 0, dependent: 0, feeling: { 0: 0, 1: 0, 2: 0, 3: 0 }, cross: { independent: { 0: 0, 1: 0, 2: 0, 3: 0 }, dependent: { 0: 0, 1: 0, 2: 0, 3: 0 } } };
+    const v = versionNum(s.version);
+    out.hintKnown = v != null && v >= 2.05;
+    for (const lv of levels) {
+      const st = s.stats[lv.id];
+      if (!st) continue;
+      const log = st.log;
+      for (let i = 1; i < log.length - 1; i++) {
+        const r = log[i], p = log[i - 1];
+        if (r.fp && r.fp === p.fp && p.o !== 's' && r.o !== 's') {
+          out.blindEvents++;
+          if (log[i + 1].fp && log[i + 1].fp !== r.fp) out.blindImproved++;
+        }
+      }
+      // 看提示的時機（只用 v2.5 以後的提示層紀錄；紀錄被截斷的關卡不判讀）：
+      // 看提示前已有 ≥ 2 次未過關執行 → 失敗後求助（自我覺察）；第一次執行前就看提示 → 未嘗試即看提示（負責任的決策）。
+      if (out.hintKnown && st.log_drop === 0) {
+        const firstHint = log.findIndex((r) => r.hint > 0);
+        if (firstHint >= 0) {
+          out.hintUsed++;
+          const before = log.slice(0, firstHint).filter((r) => r.o !== 's').length;
+          if (firstHint === 0) out.hintFirst++;
+          else if (before >= 2) out.helpAfterFail++;
+        }
+      }
+      const cleared = s.completed.has(lv.id) || st.clears > 0;
+      if (!cleared) continue;
+      const f = s.facts[lv.id];
+      const hintMax = f ? f.hintMax || 0 : 0;
+      const dep = hintMax > THRESHOLDS.independentHint;
+      if (out.hintKnown) { if (dep) out.dependent++; else out.independent++; }
+      const tries = st.fails + st.errors;
+      if (tries >= THRESHOLDS.resilientTries && !dep) out.resilient.push({ id: lv.id, tries, feeling: st.feeling || 0 });
+      // 未回答只計「v2.7 以後且失敗＋錯誤 ≥ 2 次」的關卡（只有這些關卡會詢問）；順利一次過關的關卡不是未回答。
+      const asked = (versionNum(s.version) || 0) >= 2.07 && tries >= 2;
+      if (asked) { out.asked++; if (st.feeling) out.answered++; }
+      if (st.feeling || asked) {
+        out.feeling[st.feeling || 0]++;
+        if (out.hintKnown) out.cross[dep ? 'dependent' : 'independent'][st.feeling || 0]++;
+      }
+    }
+    return out;
+  }
+  /** 把學生依班級或版本分組後彙整 SEL 指標，供跨班／跨版本對照。 */
+  function selGroups(students, levels, keyFn) {
+    const map = new Map();
+    for (const s of students) {
+      if (!s.sel) s.sel = selOf(s, levels);
+      const key = keyFn(s) || '未標示';
+      if (!map.has(key)) map.set(key, { key, students: [], n: 0, blindEvents: 0, blindImproved: 0, resilientStudents: 0, resilientLevels: 0, asked: 0, answered: 0, hintUsed: 0, helpAfterFail: 0, hintFirst: 0, runs: 0, integrityStudents: 0, hintKnownN: 0, independent: 0, dependent: 0, feeling: { 0: 0, 1: 0, 2: 0, 3: 0 }, cross: { independent: { 0: 0, 1: 0, 2: 0, 3: 0 }, dependent: { 0: 0, 1: 0, 2: 0, 3: 0 } }, nudges: 0, struggles: 0, unchanged: 0, hintKnown: true });
+      const g = map.get(key);
+      g.students.push(s); g.n++;
+      g.blindEvents += s.sel.blindEvents; g.blindImproved += s.sel.blindImproved;
+      if (s.sel.resilient.length) g.resilientStudents++;
+      g.resilientLevels += s.sel.resilient.length;
+      g.independent += s.sel.independent; g.dependent += s.sel.dependent;
+      for (const k of [0, 1, 2, 3]) { g.feeling[k] += s.sel.feeling[k]; g.cross.independent[k] += s.sel.cross.independent[k]; g.cross.dependent[k] += s.sel.cross.dependent[k]; }
+      for (const k of ['asked', 'answered', 'hintUsed', 'helpAfterFail', 'hintFirst']) g[k] += s.sel[k];
+      g.runs += s.summary.runs;
+      if (s.integrity > 0) g.integrityStudents++;
+      if (s.sel.hintKnown) g.hintKnownN++;
+      g.nudges += s.summary.nudges; g.struggles += s.summary.struggles; g.unchanged += s.summary.unchanged;
+      if (!s.sel.hintKnown) g.hintKnown = false;
+    }
+    return [...map.values()].sort((a, b) => String(a.key).localeCompare(String(b.key)));
+  }
+  const INTEGRITY_TYPES = ['copy', 'fast', 'integrity', 'pace', 'nolog'];
+
+  /**
+   * v2.8.9：第四章（清單工坊）為延伸章節（chapters[].extension = true）。
+   * 研究指標（完成關數、星數、執行／錯誤／失敗、SEL）只算主線 l01–l28，延伸章節另列 extCleared。
+   * 舊版 levels.json 沒有 extension 欄位時，全部關卡都視為主線（與 v2.8 結果相同）。
+   */
+  function mainLevelsOf(meta) {
+    const chapters = Array.isArray(meta.chapters) ? meta.chapters : [];
+    return meta.levels.filter((lv) => !(chapters[lv.chapter - 1] && chapters[lv.chapter - 1].extension));
+  }
+  /** Full analysis of a class. Returns {students, levels, rare, flags...}. */
+  function analyze(students, meta) {
+    const levels = meta.levels;
+    const mainLevels = mainLevelsOf(meta);
+    const extLevels = levels.filter((lv) => !mainLevels.includes(lv));
+    const mainIds = new Set(mainLevels.map((lv) => lv.id));
+    const extIds = new Set(extLevels.map((lv) => lv.id));
+    const latest = Math.max(0, ...students.map((s) => Math.max(s.exportedAt, ...Object.values(s.stats).map((x) => x.last_played))));
+    for (const s of students) {
+      s.facts = {};
+      let prevLast = 0, streak = 0, bestStreak = 0, hintLevels = 0;
+      const kindTotals = {};
+      for (let i = 0; i < levels.length; i++) {
+        const lv = levels[i];
+        const st = s.stats[lv.id];
+        if (!st) { streak = 0; continue; }
+        const cleared = s.completed.has(lv.id) || st.clears > 0;
+        const f = levelFacts(st, cleared);
+        f.cleared = cleared;
+        f.stuck = !cleared && st.runs > 0;
+        // Fast = first run clears within 25 s of finishing the previous level. A first-run clear
+        // after a long break (new lesson) neither extends nor resets the streak.
+        const gapPrev = f.firstT - prevLast;
+        const firstTry = cleared && f.attemptsToPass === 1 && prevLast > 0 && gapPrev > 0;
+        f.fast = firstTry && gapPrev < THRESHOLDS.fastGap;
+        if (f.fast) streak += 1;
+        else if (!(firstTry && gapPrev >= BREAK_GAP)) streak = 0;
+        bestStreak = Math.max(bestStreak, streak);
+        if (f.hintBeforePass || st.hints > 0) hintLevels++;
+        for (const [k, n] of Object.entries(f.kinds)) kindTotals[k] = (kindTotals[k] || 0) + n;
+        prevLast = f.lastT;
+        s.facts[lv.id] = f;
+      }
+      const vals = Object.values(s.facts);
+      const passes = vals.filter((f) => f.attemptsToPass);
+      const engaged = engagedSeconds(s.stats);
+      // 主線統計：排除延伸章節的關卡紀錄（不在 levels.json 的舊 id 仍照舊計入）。
+      const mainStats = Object.entries(s.stats).filter(([id]) => !extIds.has(id)).map(([, st]) => st);
+      // Levels marked complete whose clear is backed by a success row in the run log.
+      const logged = levels.filter((lv) => s.completed.has(lv.id) && s.stats[lv.id] && s.stats[lv.id].log.some((r) => r.o === 's'));
+      const noLog = s.hasLog ? levels.filter((lv) => s.completed.has(lv.id) && (!s.stats[lv.id] || (s.stats[lv.id].runs === 0 && s.stats[lv.id].log.length === 0))) : [];
+      s.summary = {
+        cleared: mainLevels.filter((lv) => s.completed.has(lv.id)).length,
+        stars: mainStats.reduce((a, st) => a + ((st.stars & 1) + ((st.stars >> 1) & 1) + ((st.stars >> 2) & 1)), 0),
+        runs: mainStats.reduce((a, st) => a + st.runs, 0),
+        errors: mainStats.reduce((a, st) => a + st.errors, 0),
+        fails: mainStats.reduce((a, st) => a + st.fails, 0),
+        avgAttempts: passes.length ? passes.reduce((a, f) => a + f.attemptsToPass, 0) / passes.length : null,
+        unchanged: vals.reduce((a, f) => a + f.unchanged, 0),
+        minutes: engaged.rows ? engaged.seconds / 60 : null,
+        loggedClears: logged.length,
+        oneShot: logged.filter((lv) => s.facts[lv.id] && s.facts[lv.id].attemptsToPass === 1).length,
+        noLogClears: noLog.map((lv) => lv.id),
+        hintMax: Math.max(0, ...vals.map((f) => f.hintMax || 0)),
+        nudges: Object.values(s.stats).reduce((a, st) => a + (st.repeat_nudges || 0), 0),
+        struggles: Object.values(s.stats).reduce((a, st) => a + (st.struggle_nudges || 0), 0),
+        stuckLevels: levels.filter((lv) => s.facts[lv.id] && s.facts[lv.id].stuck).map((lv) => lv.id),
+        lastActive: Math.max(0, ...Object.values(s.stats).map((st) => st.last_played)),
+        fastStreak: bestStreak, hintLevels, kindTotals,
+        extCleared: extLevels.filter((lv) => s.completed.has(lv.id)).length,
+        extRuns: Object.entries(s.stats).filter(([id]) => extIds.has(id)).reduce((a, [, st]) => a + st.runs, 0),
+      };
+      s.sel = selOf(s, mainLevels);
+    }
+    const clearedCounts = students.map((s) => s.summary.cleared).sort((a, b) => a - b);
+    const median = clearedCounts.length ? clearedCounts[Math.floor((clearedCounts.length - 1) / 2)] : 0;
+
+    // Per-level statistics.
+    const levelStats = levels.map((lv, index) => {
+      const facts = students.map((s) => s.facts[lv.id]).filter(Boolean);
+      const passes = facts.filter((f) => f.attemptsToPass).map((f) => f.attemptsToPass).sort((a, b) => a - b);
+      const kinds = {};
+      for (const f of facts) for (const [k, n] of Object.entries(f.kinds)) kinds[k] = (kinds[k] || 0) + n;
+      const runs = students.reduce((a, s) => a + (s.stats[lv.id] ? s.stats[lv.id].runs : 0), 0);
+      return {
+        lv, index, reached: facts.length, cleared: facts.filter((f) => f.cleared).length, stuck: facts.filter((f) => f.stuck).length,
+        medianAttempts: passes.length ? passes[Math.floor((passes.length - 1) / 2)] : null,
+        meanAttempts: passes.length ? passes.reduce((a, b) => a + b, 0) / passes.length : null,
+        runs, kinds, hintUsers: facts.filter((f) => f.hintBeforePass).length,
+        hintDepth: (() => { const d = facts.filter((f) => f.hintMax > 0).map((f) => f.hintMax); return d.length ? d.reduce((a, b) => a + b, 0) / d.length : null; })(),
+        layers: lv.hintLayers || null,
+        struggles: students.reduce((a, s) => a + (s.stats[lv.id] ? s.stats[lv.id].struggle_nudges || 0 : 0), 0),
+      };
+    });
+
+    // Rare identical code (comments kept): shared by 2–3 students when the level has several solutions.
+    const pairs = new Map();
+    const rare = [];
+    for (const lv of levels) {
+      const buckets = new Map();
+      for (const s of students) {
+        if (!s.completed.has(lv.id) || !s.code[lv.id]) continue;
+        const key = normCode(s.code[lv.id]);
+        if (key.split('\n').length < 2) continue;
+        const variant = s.code_variant && s.code_variant[lv.id] || 'legacy-or-unknown';
+        if (!buckets.has(variant)) buckets.set(variant, { groups: new Map(), solvers: 0 });
+        const bucket = buckets.get(variant);
+        bucket.solvers++;
+        if (!bucket.groups.has(key)) bucket.groups.set(key, []);
+        bucket.groups.get(key).push(s.name);
+      }
+      for (const [variant, {groups, solvers}] of buckets) {
+        if (solvers < 4) continue;
+        for (const [code, names] of groups) {
+          if (names.length >= 2 && names.length <= 3 && names.length / solvers <= 0.34) {
+            rare.push({ level: lv, names, code, solvers, variant });
+            for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+              const key = [names[i], names[j]].sort().join('\u0000');
+              if (!pairs.has(key)) pairs.set(key, { a: names[i], b: names[j], levels: [] });
+              pairs.get(key).levels.push(lv.id);
+            }
+          }
+        }
+      }
+    }
+    const copyPairs = [...pairs.values()].sort((x, y) => y.levels.length - x.levels.length);
+
+    // Class reference for engaged time per logged clear (needs ≥ 4 students with data).
+    const paces = students.filter((s) => s.summary.loggedClears >= THRESHOLDS.paceLevels && s.summary.minutes != null)
+      .map((s) => (s.summary.minutes * 60) / s.summary.loggedClears).sort((a, b) => a - b);
+    const classPace = paces.length >= 4 ? paces[Math.floor((paces.length - 1) / 2)] : null;
+
+    // Flags for 需要協助 (weights drive the priority order).
+    for (const s of students) {
+      const flags = [];
+      const add = (type, weight, title, detail, levelId) => flags.push({ type, weight, title, detail, levelId });
+      for (const id of s.summary.stuckLevels) {
+        const st = s.stats[id];
+        const f = s.facts[id];
+        const lv = levels.find((x) => x.id === id);
+        const idle = latest - st.last_played;
+        if (st.runs >= THRESHOLDS.stuckRuns) add('stuck', 3, `卡關：第 ${levels.indexOf(lv) + 1} 關「${lv.name}」`, `已執行 ${st.runs} 次仍未過關（錯誤 ${st.errors}、失敗 ${st.fails}）。`, id);
+        else if (idle > 2 * 86400) add('stall', 2, `停在第 ${levels.indexOf(lv) + 1} 關「${lv.name}」`, `最後一次嘗試是 ${Math.round(idle / 86400)} 天前，只執行了 ${st.runs} 次。`, id);
+        if (f && f.unchanged >= THRESHOLDS.rerunLevel) add('rerun', 1, `第 ${levels.indexOf(lv) + 1} 關沒修改就重跑`, `有 ${f.unchanged} 次在沒有修改程式的情況下重新執行，可能在「試運氣」。`, id);
+      }
+      for (const [k, n] of Object.entries(s.summary.kindTotals)) {
+        if (n >= 6 || (k === 'loop' && n >= 3)) add('concept', k === 'loop' ? 2 : 2, `反覆出現：${kindInfo(k).label}`, `全部關卡共 ${n} 次。建議：${kindInfo(k).tip}`, null);
+      }
+      if (s.summary.unchanged >= THRESHOLDS.rerunTotal) add('rerun', 2, '經常沒修改就重跑', `共 ${s.summary.unchanged} 次未修改程式就重新執行。建議請學生每次執行前先說出要改哪裡。`, null);
+      if (students.length >= 4 && s.summary.cleared + 4 <= median) add('behind', 2, '進度明顯落後', `完成 ${s.summary.cleared} 關，全班中位數 ${median} 關。`, null);
+      if (s.summary.lastActive && latest - s.summary.lastActive > 7 * 86400) add('inactive', 1, '一週以上沒有活動', `最後活動 ${fmtDate(s.summary.lastActive)}。`, null);
+      if (s.chainBroken > 0) add('integrity', 3, '學習歷程雜湊不一致', `${s.chainBroken} 個關卡的執行紀錄與雜湊鏈對不起來，資料可能被手動修改。`, null);
+      if (s.summary.fastStreak >= THRESHOLDS.fastStreak) add('fast', 2, '連續快速一次過關', `連續 ${s.summary.fastStreak} 關一進入就在 ${THRESHOLDS.fastGap} 秒內第一次執行過關，請確認是否為獨立完成。`, null);
+      const sm = s.summary;
+      if (sm.loggedClears >= THRESHOLDS.paceLevels && sm.minutes != null) {
+        const perLevel = (sm.minutes * 60) / sm.loggedClears;
+        if (perLevel < THRESHOLDS.paceSecondsPerLevel && sm.oneShot / sm.loggedClears >= THRESHOLDS.paceOneShot) {
+          add('pace', 3, '投入時間與完成關數不相稱', `有紀錄的 ${sm.loggedClears} 關中 ${sm.oneShot} 關第一次執行就過關，估計投入只有 ${sm.minutes.toFixed(1)} 分鐘（平均每關 ${Math.round(perLevel)} 秒${classPace != null ? `；全班中位數每關 ${Math.round(classPace)} 秒` : ''}）。可能是貼上現成程式，也可能是先在別處寫好；請學生現場講解或重做一關確認。`, null);
+        }
+      }
+      if (sm.noLogClears.length >= 3) add('nolog', 2, '完成關卡卻沒有執行紀錄', `${sm.noLogClears.length} 關標示為完成，但這份 CQ2 進度碼裡沒有對應的執行紀錄（第 ${sm.noLogClears.map((id) => levels.findIndex((l) => l.id === id) + 1).join('、')} 關）。可能匯入過別人的進度碼或舊版進度，請向學生確認。`, null);
+      const pair = copyPairs.filter((p) => (p.a === s.name || p.b === s.name) && p.levels.length >= 2);
+      for (const p of pair) add('copy', 2, `與 ${p.a === s.name ? p.b : p.a} 的程式碼高度相同`, `${p.levels.length} 關的程式碼（含註解）完全一致，而全班多數人的寫法不同。`, null);
+      s.flags = flags.sort((a, b) => b.weight - a.weight);
+      s.priority = flags.filter((f) => !INTEGRITY_TYPES.includes(f.type)).reduce((a, f) => a + f.weight, 0);
+      s.integrity = flags.filter((f) => INTEGRITY_TYPES.includes(f.type)).reduce((a, f) => a + f.weight, 0);
+    }
+    return { students, levelStats, median, latest, rare, copyPairs, classPace, mainCount: mainLevels.length, extCount: extLevels.length };
+  }
+
+  function fmtDate(t, withTime = false) {
+    if (!t) return '—';
+    const d = new Date(t * 1000);
+    const p = (n) => String(n).padStart(2, '0');
+    const day = `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())}`;
+    return withTime ? `${day} ${p(d.getHours())}:${p(d.getMinutes())}` : day;
+  }
+
+  // ------------------------------------------------------------ zip / sheets
+  /** Reads text files out of a .zip (stored or deflate entries). Returns [{name, text}]. */
+  async function readZip(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const view = new DataView(buffer);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('不是有效的 ZIP 檔');
+    const count = view.getUint16(eocd + 10, true);
+    let ptr = view.getUint32(eocd + 16, true);
+    const out = [];
+    for (let n = 0; n < count; n++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const method = view.getUint16(ptr + 10, true);
+      const size = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const local = view.getUint32(ptr + 42, true);
+      const flags = view.getUint16(ptr + 8, true);
+      const nameBytes = bytes.subarray(ptr + 46, ptr + 46 + nameLen);
+      const name = new TextDecoder((flags & 0x800) ? 'utf-8' : 'utf-8').decode(nameBytes);
+      ptr += 46 + nameLen + extraLen + commentLen;
+      if (name.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
+      const lNameLen = view.getUint16(local + 26, true);
+      const lExtraLen = view.getUint16(local + 28, true);
+      const start = local + 30 + lNameLen + lExtraLen;
+      const raw = bytes.subarray(start, start + size);
+      let data;
+      if (method === 0) data = raw;
+      else if (method === 8) data = await inflate(raw, 'deflate-raw');
+      else continue;
+      if (/\.zip$/i.test(name)) { for (const inner of await readZip(data.slice().buffer)) out.push({ name: `${name}/${inner.name}`, text: inner.text }); continue; }
+      out.push({ name, text: new TextDecoder().decode(data) });
+    }
+    return out;
+  }
+
+  /** Converts a Google Sheets / Drive link into a CSV download URL. */
+  function sheetCsvUrl(link) {
+    const url = String(link).trim();
+    if (/\/spreadsheets\/d\/e\//.test(url)) {
+      return url.replace(/\/pub(html)?(\?.*)?$/, '/pub?output=csv').replace(/\/pubhtml.*$/, '/pub?output=csv');
+    }
+    const id = (url.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/) || [])[1];
+    if (id) {
+      const gid = (url.match(/[#&?]gid=(\d+)/) || [])[1];
+      return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid ? `&gid=${gid}` : ''}`;
+    }
+    const file = (url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=download&)?id=)([A-Za-z0-9_-]+)/) || [])[1];
+    if (file) return `https://drive.google.com/uc?export=download&id=${file}`;
+    if (/^https?:\/\//.test(url)) return url;
+    return '';
+  }
+
+  // ------------------------------------------------------------ exports
+  function csvEscape(v) {
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function studentCsv(result, levels) {
+    const head = ['座號姓名', '班級', '遊戲版本', '匯出時間', '完成關數', '星數', '總執行', '錯誤', '失敗', '平均嘗試到過關', '未修改重跑', '重跑提醒次數', '連續受挫提醒次數', '最深提示層', '估計投入分鐘', '有紀錄完成關數', '第一次就過關數', '卡關關卡', '需協助分數', '誠信提醒分數', '提醒項目', '雜湊鏈', '盲目重跑機會數', '盲目重跑後改程式數', '高韌性逆轉關數', '獨立通關關數', '依賴提示通關關數', '感受順利', '感受有點卡但解開', '感受差點放棄', '失敗後求助關數', '未嘗試即看提示關數', '用過提示關數', '延伸章節完成關數', '延伸章節執行次數', '版本欄位意義', '保留事件版本', '未知版本事件數'];
+    const rows = result.students.map((s) => [s.name, s.klass, s.version, fmtDate(s.exportedAt, true), s.summary.cleared, s.summary.stars, s.summary.runs, s.summary.errors, s.summary.fails,
+      s.summary.avgAttempts == null ? '' : s.summary.avgAttempts.toFixed(2), s.summary.unchanged, s.summary.nudges, s.summary.struggles, s.summary.hintMax,
+      s.summary.minutes == null ? '' : s.summary.minutes.toFixed(1), s.summary.loggedClears, s.summary.oneShot,
+      s.summary.stuckLevels.map((id) => levels.findIndex((l) => l.id === id) + 1).join(' '), s.priority, s.integrity, s.flags.map((f) => f.title).join('；'),
+      s.hasLog ? (s.chainBroken ? `不一致 ${s.chainBroken}` : '一致') : '舊版無紀錄',
+      s.sel.blindEvents, s.sel.blindImproved, s.sel.resilient.length, s.sel.hintKnown ? s.sel.independent : '', s.sel.hintKnown ? s.sel.dependent : '', s.sel.feeling[1], s.sel.feeling[2], s.sel.feeling[3],
+      s.sel.hintKnown ? s.sel.helpAfterFail : '', s.sel.hintKnown ? s.sel.hintFirst : '', s.sel.hintKnown ? s.sel.hintUsed : '', s.summary.extCleared, s.summary.extRuns,
+      VERSION_MEANING, (() => { const inv = versionInventory([s], levels); return Object.entries(inv.counts).map(([version, count]) => `${version}:${count}`).join(';'); })(), versionInventory([s], levels).unknown]);
+    return '\ufeff' + [head, ...rows].map((r) => r.map(csvEscape).join(',')).join('\n');
+  }
+
+  function attemptCsv(result, levels, options = {}) {
+    const filter = eventFilter(options);
+    const head = ['座號姓名', '班級', '關卡', '關卡名稱', '章', '第幾次', '時間', '結果', '類型', '類型名稱', '出錯行', '程式行數', '已看提示層數', '程式指紋', '雜湊', '事件版本', '匯出版本', '事件版本判定'];
+    const rows = [];
+    const outcome = { s: '過關', f: '失敗', e: '錯誤' };
+    for (const s of result.students) {
+      levels.forEach((lv, i) => {
+        const st = s.stats[lv.id];
+        if (!st) return;
+        st.log.forEach((r, n) => {
+          const info = eventVersionInfo(st, r, n);
+          if (!keepEvent(info, filter)) return;
+          rows.push([s.name, s.klass, i + 1, lv.name, lv.chapter, n + 1 + st.log_drop, fmtDate(r.t, true), outcome[r.o] || r.o, r.k, r.k ? kindInfo(r.k).label : '', r.line || '', r.lines, r.hint, r.fp, r.h,
+            info.status === EVENT_VERSION_STATUS.matched ? info.version : '未知', s.version || '未知', info.status]);
+        });
+      });
+    }
+    return '\ufeff' + [head, ...rows].map((r) => r.map(csvEscape).join(',')).join('\n');
+  }
+
+  return { KINDS, GROUPS, THRESHOLDS, INTEGRITY_TYPES, EVENT_VERSION_STATUS, parseSeat, engagedSeconds, kindInfo, md5Hex, sha256Hex, extractCodes, decodeCode, buildStudent, assignClass, classSource, mergeStudents, analyze, mainLevelsOf, selOf, selGroups, FEELINGS, versionNum, gameVersion, codeVariantAllowed, eventVersionInfo, matchRunMeta, versionInventory, eventFilter, keepEvent, VERSION_MEANING, readZip, sheetCsvUrl, studentCsv, attemptCsv, fmtDate, normCode };
+})();
+if (typeof module !== 'undefined') module.exports = CQT;
+
+// v3.0 research helpers; pure local analysis. CQT's eight-field SHA chain is unchanged.
+// The parallel metadata is descriptive, not authenticated by that chain.
+const CQResearch = (() => {
+  'use strict';
+  const n = (v) => Math.max(0, Math.floor(Number(v) || 0));
+  const median = (values) => {
+    const s = values.filter((v) => v != null && Number.isFinite(v)).sort((a, b) => a - b);
+    if (!s.length) return null;
+    const i = Math.floor(s.length / 2);
+    return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2;
+  };
+  const versionOf = (v) => CQT.gameVersion(v) || '未知';
+  const localIds = new Map();
+  function randomId() {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  function researchId(s) {
+    if (/^[0-9a-f]{32}$/i.test(s.research_id || '')) return String(s.research_id).toLowerCase();
+    const key = s.key;
+    if (!localIds.has(key)) localIds.set(key, randomId());
+    return localIds.get(key);
+  }
+  function clearIds() { localIds.clear(); }
+  function eventVersionInfo(st, row, index) { return CQT.eventVersionInfo(st, row, index); }
+  function matchMeta(st, row, index) {
+    const info = eventVersionInfo(st, row, index);
+    return info.status === 'matched' ? info.meta : null;
+  }
+  function allStats(s) { return { ...s.stats, ...(s.side_stats || {}) }; }
+  function validPass(st) {
+    if (!st || st.log_drop || st.runs !== st.log.length || st.chain !== 'ok') return null;
+    const i = st.log.findIndex((r) => r.o === 's');
+    return i >= 0 ? i + 1 : null;
+  }
+  // Computes only mainline l01-l28, never extension or side data.
+  function mainBehavior(s, levels) {
+    let events = 0, improved = 0, unchanged = 0, runs = 0;
+    const passes = [];
+    for (const lv of levels) {
+      const st = s.stats[lv.id];
+      if (!st) continue;
+      runs += st.runs;
+      const pass = validPass(st);
+      if (pass != null) passes.push(pass);
+      if (st.chain !== 'ok') continue;
+      for (let i = 1; i < st.log.length; i++) {
+        const a = st.log[i - 1], b = st.log[i];
+        if (a.fp && a.fp === b.fp && a.o !== 's') unchanged++;
+        if (i < st.log.length - 1 && a.fp && a.fp === b.fp && a.o !== 's' && b.o !== 's') {
+          events++;
+          const c = st.log[i + 1];
+          if (c.fp && c.fp !== b.fp) improved++;
+        }
+      }
+    }
+    return { events, improved, unchanged, runs, passes };
+  }
+  function compare(result, meta) {
+    const main = CQT.mainLevelsOf(meta);
+    const latest = new Map(), source = new Map();
+    for (const s of result.students) {
+      const key = versionOf(s.version);
+      if (!latest.has(key)) latest.set(key, { version: key, n: 0, cleared: 0, chapters: [0, 0, 0], passes: [], blindEvents: 0, blindImproved: 0, v3n: 0, sideUsers: 0, sideCleared: 0, peekUsers: 0, peeks: 0, dos: 0 });
+      const g = latest.get(key), behavior = mainBehavior(s, main);
+      g.n++; g.cleared += main.filter((lv) => s.completed.has(lv.id)).length;
+      g.passes.push(...behavior.passes); g.blindEvents += behavior.events; g.blindImproved += behavior.improved;
+      for (let ci = 0; ci < 3; ci++) {
+        const ids = main.filter((lv) => lv.chapter === ci + 1).map((lv) => lv.id);
+        if (ids.length && ids.every((id) => s.completed.has(id))) g.chapters[ci]++;
+      }
+      if (s.v3_known) {
+        g.v3n++;
+        if ((s.side_quests || []).length) g.sideUsers++;
+        g.sideCleared += (s.side_completed || []).length;
+        const stats = Object.values(allStats(s));
+        const peeks = stats.reduce((a, st) => a + n(st.item_peeks), 0);
+        if (peeks) g.peekUsers++;
+        g.peeks += peeks; g.dos += stats.reduce((a, st) => a + n(st.dos_prevented_count), 0);
+      }
+      for (const lv of main) {
+        const st = s.stats[lv.id];
+        if (!st) continue;
+        st.log.forEach((row, i) => {
+          const info = eventVersionInfo(st, row, i), version = info.status === 'matched' ? info.version : '未知';
+          if (!source.has(version)) source.set(version, { version, students: new Set(), runs: 0, successes: 0, loops: 0, blindEvents: 0, blindImproved: 0 });
+          const v = source.get(version);
+          v.students.add(s.key); v.runs++;
+          if (row.o === 's') v.successes++;
+          if (row.k === 'loop') v.loops++;
+          // Improvement is assigned only when all three event versions are known and identical.
+          if (i > 0 && i + 1 < st.log.length && st.chain === 'ok' && info.status === 'matched') {
+            const p = st.log[i - 1], next = st.log[i + 1];
+            const pi = eventVersionInfo(st, p, i - 1), ni = eventVersionInfo(st, next, i + 1);
+            if (pi.status === 'matched' && ni.status === 'matched' && pi.version === version && ni.version === version && p.fp && p.fp === row.fp && p.o !== 's' && row.o !== 's') {
+              v.blindEvents++; if (next.fp && next.fp !== row.fp) v.blindImproved++;
+            }
+          }
+        });
+      }
+    }
+    return { latest: [...latest.values()].map((g) => ({ ...g, averageCleared: g.cleared / g.n, medianAttempts: median(g.passes) })), source: [...source.values()].map((g) => ({ ...g, n: g.students.size, students: undefined })) };
+  }
+  // CSV output hardens cells against spreadsheet-formula interpretation.
+  function cell(v) {
+    let s = String(v == null ? '' : v);
+    if (/^[\s]*[=+@-]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  const csv = (rows) => '\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\n');
+  function studentCsv(result, meta) {
+    const main = CQT.mainLevelsOf(meta);
+    const head = ['research_id', 'class', 'class_source', 'export_version', 'main_cleared', 'main_runs', 'blind_events', 'blind_improved', 'unchanged', 'median_attempts_retained_complete', 'attempts_qualified_levels', 'side_unlocked', 'side_cleared', 'item_peeks_since_v3', 'dos_prevented_since_v3', 'v3_fields_known', 'event_versions_retained', 'unknown_event_count', 'version_scope'];
+    const rows = result.students.map((s) => {
+      const b = mainBehavior(s, main), stats = Object.values(allStats(s)), inventory = CQT.versionInventory([s], main);
+      return [researchId(s), s.manual_class || '未指定', CQT.classSource(s), versionOf(s.version), main.filter((lv) => s.completed.has(lv.id)).length, b.runs, b.events, b.improved, b.unchanged, median(b.passes), b.passes.length,
+        s.v3_known ? s.side_quests.length : '', s.v3_known ? s.side_completed.length : '', s.v3_known ? stats.reduce((a, st) => a + n(st.item_peeks), 0) : '', s.v3_known ? stats.reduce((a, st) => a + n(st.dos_prevented_count), 0) : '', s.v3_known ? 1 : 0,
+        Object.entries(inventory.counts).map(([version, count]) => `${version}:${count}`).join(';'), inventory.unknown, 'main:l01-l28'];
+    });
+    return csv([head, ...rows]);
+  }
+  function attemptCsv(result, meta, options = {}) {
+    const main = new Set(CQT.mainLevelsOf(meta).map((lv) => lv.id));
+    const filter = CQT.eventFilter(options);
+    const rows = [['research_id', 'class', 'level_id', 'track', 'attempt', 'relative_seconds', 'outcome', 'kind', 'line', 'code_lines', 'hint_layer', 'code_pattern_local', 'chain_state', 'event_version', 'export_version', 'runtime_id', 'session_code_local', 'lesson_code_local', 'variant', 'item_peeks_at_run', 'metadata_authenticated', 'event_version_status']];
+    for (const s of result.students) {
+      const stats = allStats(s), times = Object.values(stats).flatMap((st) => st.log.map((r) => r.t));
+      const first = times.length ? Math.min(...times) : 0;
+      const sessions = new Map(), lessons = new Map();
+      const token = (map, value, prefix) => { if (!value) return ''; if (!map.has(value)) map.set(value, prefix + (map.size + 1)); return map.get(value); };
+      for (const [id, st] of Object.entries(stats)) {
+        const patterns = new Map();
+        st.log.forEach((r, i) => {
+          const info = eventVersionInfo(st, r, i), m = info.meta;
+          if (!CQT.keepEvent(info, filter)) return;
+          rows.push([researchId(s), s.manual_class || '未指定', id, id.startsWith('s') ? 'side' : main.has(id) ? 'main' : 'extension', n(st.runs) - st.log.length + i + 1, Math.max(0, r.t - first), r.o, r.k, r.line, r.lines, r.hint, token(patterns, r.fp, 'p'), st.chain,
+            info.status === 'matched' ? info.version : '未知', versionOf(s.version), m && /^(godot-web|godot-native)$/.test(m.runtime_id) ? m.runtime_id : '未知', token(sessions, m && m.session_id, 'session'), token(lessons, m && m.lesson_id, 'lesson'), m && CQT.codeVariantAllowed(id, m.variant) ? m.variant : '', m ? n(m.item_peeks) : '', 0, info.status]);
+        });
+      }
+    }
+    return csv(rows);
+  }
+  function identityCsv(result) {
+    return csv([['research_id', 'student', 'manual_class', 'id_source'], ...result.students.map((s) => [researchId(s), s.name, s.manual_class || '', /^[0-9a-f]{32}$/i.test(s.research_id || '') ? 'game-saved' : 'teacher-session-only'])]);
+  }
+  return { compare, researchId, clearIds, matchMeta, eventVersionInfo, mainBehavior, studentCsv, attemptCsv, identityCsv, median };
+})();
+if (typeof module !== 'undefined') module.exports = CQResearch;
+
+// 程式地城冒險 · 教師儀表板 — UI. Depends on CQT (core.js), CQT_META (levels.json) and CQT_SAMPLE.
+(() => {
+  'use strict';
+  const META = window.CQT_META;
+  const LEVELS = META.levels;
+  // v2.8.9：研究指標只算主線（l01–l28）；第四章「清單工坊」為延伸章節，另外列出。
+  const MAIN_LEVELS = CQT.mainLevelsOf(META);
+  const isExt = (ci) => !!(META.chapters[ci] && META.chapters[ci].extension);
+  const LV_INDEX = new Map(LEVELS.map((lv, i) => [lv.id, i]));
+  const num = (id) => LV_INDEX.get(id) + 1;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (id) => document.getElementById(id);
+  const state = { raw: [], issues: [], result: null, tab: 'overview', klass: '', student: '', mask: true, eventVersion: 'all', sources: new Set(), picked: new Set() };
+  const MANUAL_OPTION = '__manual__';
+  const SOURCE_TEXT = { teacher: '老師指定', inferred: '依學號推測', none: '未分班' };
+  const EVENT_STATUS_TEXT = {
+    matched: '已唯一匹配',
+    missing: '未知：缺少可匹配的 run_meta（舊事件或缺 run／t）',
+    ambiguous: '未知：相同 run+t 有重複 metadata',
+    invalid: '未知：唯一 metadata 的遊戲版本格式無效',
+  };
+  const eventStatusText = (status) => EVENT_STATUS_TEXT[status] || EVENT_STATUS_TEXT.missing;
+  const eventVersionText = (info) => info.status === 'matched' ? info.version : '未知';
+  const safeVersionFileTag = () => {
+    if (state.eventVersion === 'unknown') return '未知事件版本';
+    if (state.eventVersion === 'all') return '全部事件版本';
+    return `v${state.eventVersion.replace(/\./g, '-')}`;
+  };
+
+  function mount() {
+    const tpl = document.getElementById('cq-teacher-template');
+    document.documentElement.classList.add('cqt-mode');
+    document.title = '程式地城冒險・教師儀表板';
+    if (tpl && !document.getElementById('cqt')) document.body.appendChild(tpl.content.cloneNode(true));
+    bind();
+  }
+
+  // ------------------------------------------------------------ loading
+  function setStatus(text) { $('cqt-status').textContent = text; }
+
+  const importClass = () => $('cqt-import-class').value.trim();
+  async function ingestText(text, label, manualClass) {
+    const codes = CQT.extractCodes(text);
+    if (!codes.length) { addIssue(`${label}：找不到任何進度碼（CQ1／CQ2 開頭）。`); return 0; }
+    let ok = 0;
+    for (const code of codes) {
+      const decoded = await CQT.decodeCode(code);
+      if (!decoded.ok) { state.issues.push(`${label}：有一份進度碼無法使用（${decoded.reason}）。開頭 ${esc(code.slice(0, 18))}…`); continue; }
+      state.raw.push(CQT.assignClass(CQT.buildStudent(decoded, LEVELS, label), manualClass));
+      ok++;
+    }
+    return ok;
+  }
+
+  async function ingest(list, manualClass = importClass()) {
+    setStatus('解析中…');
+    let added = 0;
+    for (const [text, label] of list) added += await ingestText(text, label, manualClass);
+    refresh();
+    setStatus(added ? `新增 ${added} 份進度碼${manualClass ? `，指定班級：${manualClass}` : '（未指定班級，沿用推斷／既有指定）'}。` : '沒有新增任何進度碼。');
+  }
+
+  async function readFiles(files) {
+    const manualClass = importClass();
+    const list = [];
+    for (const file of files) {
+      try {
+        if (/\.zip$/i.test(file.name)) {
+          const entries = await CQT.readZip(await file.arrayBuffer());
+          if (!entries.length) state.issues.push(`${file.name}：壓縮檔內沒有可讀取的文字檔。`);
+          for (const e of entries) list.push([e.text, `${file.name} › ${e.name}`]);
+        } else {
+          list.push([await file.text(), file.name]);
+        }
+      } catch (error) {
+        state.issues.push(`${file.name}：無法讀取（${error.message || error}）。`);
+      }
+    }
+    await ingest(list, manualClass);
+  }
+
+  // Google Visualization JSONP: a <script> load is not subject to CORS, so it also works from a
+  // local file and on networks where the CSV export redirect is blocked. Fails when not shared.
+  function sheetJsonp(id, gid) {
+    return new Promise((resolve, reject) => {
+      const cb = `__cqtSheet${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+      const script = document.createElement('script');
+      const done = (fn, value) => { clearTimeout(timer); delete window[cb]; script.remove(); fn(value); };
+      const timer = setTimeout(() => done(reject, new Error('逾時')), 20000);
+      window[cb] = (resp) => {
+        if (!resp || resp.status === 'error') { done(reject, new Error('Google 回應錯誤：' + ((resp && resp.errors && resp.errors[0] && (resp.errors[0].detailed_message || resp.errors[0].message)) || '未知'))); return; }
+        const table = resp.table || { cols: [], rows: [] };
+        const lines = [(table.cols || []).map((c) => c.label || '').join('\t')];
+        for (const row of table.rows || []) lines.push((row.c || []).map((cell) => (cell && cell.v != null ? String(cell.v) : '')).join('\t'));
+        done(resolve, lines.join('\n'));
+      };
+      script.onerror = () => done(reject, new Error('無法載入'));
+      script.src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=0${gid ? `&gid=${gid}` : ''}`;
+      document.head.appendChild(script);
+    });
+  }
+
+  function addIssue(text) { if (!state.issues.includes(text)) state.issues.push(text); }
+
+  async function readSheet() {
+    const manualClass = importClass();
+    const link = $('cqt-sheet').value.trim();
+    const url = CQT.sheetCsvUrl(link);
+    if (!url) { setStatus('請貼上 Google 試算表的網址。'); return; }
+    if (/docs\.google\.com\/forms\//.test(link)) { addIssue('這是 Google「表單」的網址；請改貼「回應試算表」的網址（表單 › 回覆 › 在試算表中查看）。'); refresh(); setStatus('讀取失敗。'); return; }
+    setStatus('正在讀取 Google 試算表…');
+    const id = /\/d\/e\//.test(link) ? '' : ((link.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]+)/) || [])[1] || '');
+    const gid = (link.match(/[#&?]gid=(\d+)/) || [])[1];
+    const errors = [];
+    const accept = async (text, how) => {
+      const n = CQT.extractCodes(text).length;
+      if (!n) { errors.push(`${how}：讀到試算表，但裡面沒有進度碼`); return false; }
+      await ingest([[text, 'Google 試算表']], manualClass);
+      return true;
+    };
+    // 1) CSV export (CORS-enabled for link-shared sheets).
+    try {
+      const res = await fetch(url, { credentials: 'omit', redirect: 'follow' });
+      if (res.ok) {
+        const text = await res.text();
+        if (!/^\s*<(!doctype|html)/i.test(text) && await accept(text, 'CSV')) return;
+        if (/^\s*<(!doctype|html)/i.test(text)) errors.push('CSV：回傳的是登入頁面');
+      } else errors.push(`CSV：HTTP ${res.status}`);
+    } catch (error) { errors.push(`CSV：${error.message || error}`); }
+    // 2) JSONP fallback (not subject to CORS).
+    if (id) {
+      try { if (await accept(await sheetJsonp(id, gid), 'JSONP')) return; }
+      catch (error) { errors.push(`JSONP：${error.message || error}`); }
+    }
+    const noCodes = errors.some((e) => e.includes('沒有進度碼'));
+    addIssue(noCodes
+      ? `已讀到試算表，但找不到進度碼。請確認網址指向「表單回應」那一個工作表（網址中的 gid=），以及「進度碼」欄位有資料。（${esc(errors.join('；'))}）`
+      : `無法讀取 Google 試算表。最常見的原因是試算表還沒開放：請在試算表按「共用」→「一般存取權」選「知道連結的任何人」（不是「限制」，也不是「知道連結的○○學校使用者」）→ 角色「檢視者」。學校帳號若不允許對外共用，請改用「檔案 › 下載 › 逗號分隔值 (.csv)」後用「上傳檔案」匯入。（技術細節：${esc(errors.join('；'))}）`);
+    refresh();
+    setStatus('讀取失敗。');
+  }
+
+  function howto() {
+    openDialog('用 Google 表單收集進度碼', `
+      <ol>
+        <li>建立 Google 表單，新增兩個題目：「座號姓名」（簡答）、「進度碼」（段落）。可在表單設定中開啟「收集電子郵件地址」。</li>
+        <li>請學生在遊戲中按「匯出進度」→「複製」，貼到表單的「進度碼」欄位送出。學生可以重複提交，儀表板會自動採用最新的一份。</li>
+        <li>在表單「回覆」分頁按「連結至試算表」，開啟回應試算表。</li>
+        <li>按右上角「共用」→ 一般存取權改為「知道連結的人」、角色「檢視者」，複製連結。</li>
+        <li>先填入「匯入資料班級」（例如 912），再把連結貼到儀表板的「讀取 Google 雲端硬碟」欄位，按「讀取試算表」。下一次上課再按一次即可取得最新資料。</li>
+      </ol>
+      <p class="cqt-note">如果學校帳號限制對外共用，可以改用「檔案 › 下載 › 逗號分隔值 (.csv)」再用「上傳檔案」匯入；也可以把雲端硬碟的資料夾下載成 ZIP 直接上傳。</p>
+      <p class="cqt-note">進度碼裡含有學生自填的座號姓名、匯出時的 IP 與時間；試算表開放連結檢視時，請只把連結交給授課教師。</p>`);
+  }
+
+  // ------------------------------------------------------------ derived data
+  function refresh() {
+    const merged = CQT.mergeStudents(state.raw.map((s) => ({ ...s, sources: s.sources.slice() })));
+    const classes = [...new Set(merged.map((s) => s.klass))].sort();
+    if (state.klass && !classes.includes(state.klass)) state.klass = '';
+    $('cqt-class').innerHTML = classOptions(merged, classes);
+    const students = merged.filter((s) => !state.klass || s.klass === state.klass);
+    state.all = merged;
+    if (state.klass && merged.length) CQT.analyze(merged, META);   // SEL 跨班對照需要全部學生的分析結果
+    state.result = students.length ? CQT.analyze(students, META) : null;
+    if (state.eventVersion !== 'all' && state.result) {
+      const inventory = CQT.versionInventory(state.result.students, LEVELS);
+      if (state.eventVersion !== 'unknown' && !inventory.versions.includes(state.eventVersion)) state.eventVersion = 'all';
+    }
+    const issues = $('cqt-issues');
+    issues.hidden = !state.issues.length;
+    issues.innerHTML = state.issues.length ? `<b>有 ${state.issues.length} 項需要留意：</b><ul>${state.issues.map((t) => `<li>${t}</li>`).join('')}</ul>` : '';
+    $('cqt-tabs').hidden = !state.result;
+    renderClassPanel();
+    render();
+  }
+  // 篩選清單：老師指定的班級照原樣；只由學號推算出的群組加註「依學號推測」，最後一項開啟手動輸入。
+  function classOptions(merged, classes) {
+    const opt = (value, text) => `<option value="${esc(value)}" ${value === state.klass ? 'selected' : ''}>${esc(text)}</option>`;
+    const label = (c) => {
+      const group = merged.filter((s) => s.klass === c);
+      if (group.some((s) => CQT.classSource(s) === 'teacher')) return c;
+      return CQT.classSource(group[0]) === 'inferred' ? `${c}（依學號推測）` : c;
+    };
+    return opt('', '全部') + classes.map((c) => opt(c, label(c))).join('') + (merged.length ? opt(MANUAL_OPTION, '找不到班級，手動輸入…') : '');
+  }
+  function renderClassPanel() {
+    const all = state.all || [];
+    const keys = new Set(all.map((s) => s.key));
+    state.picked = new Set([...state.picked].filter((k) => keys.has(k)));
+    $('cqt-class-list').innerHTML = all.length ? all.map((s) => {
+      const src = CQT.classSource(s);
+      return `<label><input type="checkbox" data-pick="${esc(s.key)}" ${state.picked.has(s.key) ? 'checked' : ''}> ${esc(s.name)} <span class="cqt-class-tag ${src}">${esc(s.klass)}・${SOURCE_TEXT[src]}</span></label>`;
+    }).join('') : '<p class="cqt-note">尚未匯入學生資料。</p>';
+    $('cqt-class-count').textContent = all.length ? `已勾選 ${state.picked.size} / ${all.length} 位` : '';
+  }
+  function openClassPanel() {
+    // 預先勾選目前篩選的學生；篩選「全部」時不預先勾選，避免一次改掉所有人。
+    if (state.klass && state.all) state.picked = new Set(state.all.filter((s) => s.klass === state.klass).map((s) => s.key));
+    $('cqt-class-panel').hidden = false;
+    renderClassPanel();
+    if ($('cqt-class-manual').focus) $('cqt-class-manual').focus();
+  }
+  function applyPickedClass(reset = false) {
+    const manual = reset ? '' : $('cqt-class-manual').value.trim();
+    if (!reset && !manual) { setStatus('請先在「班級名稱」輸入老師指定的班級。'); return; }
+    if (!state.picked.size) { setStatus('請先勾選要套用的學生。'); return; }
+    const keys = new Set(state.picked);
+    state.raw = state.raw.map((s) => keys.has(s.key) ? CQT.assignClass(s, manual) : s);
+    state.klass = reset ? '' : manual;
+    state.picked = new Set();
+    refresh();
+    setStatus(reset ? `已將 ${keys.size} 位學生改回依學號推測。` : `已將勾選的 ${keys.size} 位學生指定為 ${manual} 班。`);
+  }
+
+  const ip = (s) => {
+    if (!s.ip) return '—';
+    if (!state.mask) return s.ip;
+    const p = s.ip.split('.');
+    return p.length === 4 ? `${p[0]}.${p[1]}.*.*` : s.ip.replace(/[^:.]+$/, '*');
+  };
+
+  // ------------------------------------------------------------ charts (inline SVG)
+  function barChart(items, opts = {}) {
+    const w = opts.width || 640, rowH = 22, pad = 150, h = items.length * rowH + 24;
+    const max = Math.max(1, ...items.map((i) => i.total ?? i.value));
+    let out = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(opts.label || '')}">`;
+    items.forEach((it, i) => {
+      const y = i * rowH + 4;
+      const scale = (w - pad - (opts.noteWidth || 150)) / max;
+      out += `<text x="${pad - 8}" y="${y + 14}" text-anchor="end" font-size="12" fill="#2a2118">${esc(it.label)}</text>`;
+      let x = pad;
+      for (const seg of it.segs || [{ v: it.value, c: opts.color || '#8a4b14' }]) {
+        const sw = seg.v * scale;
+        if (sw > 0) out += `<rect x="${x}" y="${y}" width="${sw}" height="${rowH - 6}" rx="3" fill="${seg.c}"><title>${esc(seg.t || '')} ${seg.v}</title></rect>`;
+        x += sw;
+      }
+      out += `<text x="${x + 6}" y="${y + 14}" font-size="12" fill="#6d6255">${esc(it.note ?? (it.total ?? it.value))}</text>`;
+    });
+    return out + '</svg>';
+  }
+
+  function funnelChart(levelStats, total) {
+    const w = 1000, h = 230, left = 34, bottom = 40, top = 14;
+    const n = levelStats.length, bw = (w - left - 10) / n;
+    const y = (v) => top + (h - top - bottom) * (1 - v / Math.max(1, total));
+    let out = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="各關到達與通關人數">`;
+    for (let g = 0; g <= 4; g++) {
+      const v = Math.round(total * g / 4), yy = y(v);
+      out += `<line x1="${left}" x2="${w - 6}" y1="${yy}" y2="${yy}" stroke="#eee5d8"/><text x="${left - 6}" y="${yy + 4}" font-size="11" text-anchor="end" fill="#6d6255">${v}</text>`;
+    }
+    let prevCh = 0;
+    levelStats.forEach((ls, i) => {
+      const x = left + i * bw;
+      if (ls.lv.chapter !== prevCh) {
+        prevCh = ls.lv.chapter;
+        out += `<line x1="${x}" x2="${x}" y1="${top}" y2="${h - bottom + 26}" stroke="#c6b49a" stroke-dasharray="3 3"/><text x="${x + 4}" y="${h - 4}" font-size="12" fill="#8a4b14">${esc(META.chapters[ls.lv.chapter - 1].short)}</text>`;
+      }
+      out += `<rect x="${x + 2}" y="${y(ls.reached)}" width="${bw - 4}" height="${y(0) - y(ls.reached)}" fill="#f1cf9f"><title>第 ${i + 1} 關 ${esc(ls.lv.name)}：到達 ${ls.reached} 人</title></rect>`;
+      out += `<rect x="${x + 2}" y="${y(ls.cleared)}" width="${bw - 4}" height="${y(0) - y(ls.cleared)}" fill="#2f8f4e"><title>第 ${i + 1} 關 ${esc(ls.lv.name)}：通關 ${ls.cleared} 人</title></rect>`;
+      if (ls.stuck) out += `<rect x="${x + 2}" y="${y(ls.cleared + ls.stuck)}" width="${bw - 4}" height="${y(0) - y(ls.stuck)}" fill="#c2453d"><title>第 ${i + 1} 關：卡關 ${ls.stuck} 人</title></rect>`;
+      out += `<text x="${x + bw / 2}" y="${h - bottom + 14}" font-size="10" text-anchor="middle" fill="#6d6255">${i + 1}</text>`;
+    });
+    return out + '</svg>';
+  }
+
+  function kindBars(kinds, limit = 8) {
+    const items = Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, limit);
+    if (!items.length) return '<p class="cqt-muted">沒有錯誤或失敗紀錄。</p>';
+    const max = items[0][1];
+    return `<div class="cqt-bars">${items.map(([k, n]) => {
+      const info = CQT.kindInfo(k);
+      return `<span>${esc(info.label)}</span><div class="b" style="width:${(n / max) * 100}%;background:${CQT.GROUPS[info.group].color}"></div><span>${n}</span>`;
+    }).join('')}</div>`;
+  }
+
+  // ------------------------------------------------------------ views
+  function render() {
+    const main = $('cqt-main');
+    if (!state.result) return;
+    for (const b of document.querySelectorAll('#cqt-tabs button')) b.classList.toggle('on', b.dataset.tab === state.tab);
+    const view = { overview, heat, levels: levelsView, help, student: studentView, sel: selView, integrity, versions: versionsView, export: exportView }[state.tab];
+    main.innerHTML = view(state.result);
+  }
+
+  function overview(r) {
+    const S = r.students, n = S.length;
+    const cq1 = S.filter((s) => !s.hasLog).length;
+    const broken = S.filter((s) => s.chainBroken).length;
+    const avg = S.reduce((a, s) => a + s.summary.cleared, 0) / n;
+    const helpN = S.filter((s) => s.priority >= 5).length;
+    const groups = {};
+    for (const s of S) for (const [k, v] of Object.entries(s.summary.kindTotals)) { const g = CQT.kindInfo(k).group; groups[g] = (groups[g] || 0) + v; }
+    const chapters = META.chapters.map((ch, ci) => {
+      const ids = LEVELS.filter((l) => l.chapter === ci + 1).map((l) => l.id);
+      const done = S.filter((s) => ids.every((id) => s.completed.has(id))).length;
+      const partial = S.filter((s) => ids.some((id) => s.stats[id]) && !ids.every((id) => s.completed.has(id))).length;
+      return { label: isExt(ci) ? `${ch.name}（延伸章節）` : ch.name, segs: [{ v: done, c: '#2f8f4e', t: '全部完成' }, { v: partial, c: '#f1cf9f', t: '進行中' }], total: n, note: `完成 ${done}・進行中 ${partial}` };
+    });
+    const hardest = r.levelStats.filter((x) => x.reached >= 2).sort((a, b) => (b.stuck * 3 + (b.meanAttempts || 0)) - (a.stuck * 3 + (a.meanAttempts || 0))).slice(0, 6);
+    return `
+      <div class="cqt-kpis">
+        <div class="cqt-kpi"><b>${n}</b><span>位學生${cq1 ? `（${cq1} 位為舊版 CQ1）` : ''}</span></div>
+        <div class="cqt-kpi"><b>${avg.toFixed(1)}</b><span>平均完成關數（主線，中位數 ${r.median}／${MAIN_LEVELS.length}）</span></div>
+        ${r.extCount ? `<div class="cqt-kpi"><b>${S.filter((s) => s.summary.extCleared > 0).length}</b><span>位學生進入延伸章節（平均完成 ${(S.reduce((a, s) => a + s.summary.extCleared, 0) / n).toFixed(1)}／${r.extCount} 關，不計入研究指標）</span></div>` : ''}
+        <div class="cqt-kpi"><b>${S.reduce((a, s) => a + s.summary.runs, 0)}</b><span>總執行次數（主線）</span></div>
+        <div class="cqt-kpi"><b>${helpN}</b><span>位學生建議優先關心（關心程度 ≥ 5）</span></div>
+        <div class="cqt-kpi"><b style="color:${broken ? 'var(--bad)' : 'var(--ok)'}">${broken ? broken : '✓'}</b><span>${broken ? '位學生的學習歷程雜湊不一致' : '學習歷程雜湊鏈皆一致'}</span></div>
+      </div>
+      <div class="cqt-card"><h2>各關到達與通關人數</h2>
+        <div class="cqt-legend"><span><i style="background:#2f8f4e"></i>已通關</span><span><i style="background:#c2453d"></i>嘗試中未通關（卡關）</span><span><i style="background:#f1cf9f"></i>曾到達</span></div>
+        ${funnelChart(r.levelStats, n)}
+        <p class="cqt-note">紅色越高的關卡代表越多學生停在這裡；綠色突然下降的位置通常是新概念出現的地方。</p>
+      </div>
+      <div class="cqt-grid2" style="margin-top:14px">
+        <div class="cqt-card"><h2>各章完成情形</h2>${barChart(chapters, { label: '各章完成情形' })}${r.extCount ? '<p class="cqt-note">延伸章節提供給進度較快的學生；完成關數、執行次數與 SEL 指標只計算主線第 1–28 關，方便與先前班級對照。</p>' : ''}</div>
+        <div class="cqt-card"><h2>全班錯誤類型（依概念分組）</h2>${barChart(Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, v]) => ({ label: CQT.GROUPS[g].label, value: v, segs: [{ v, c: CQT.GROUPS[g].color }] })), { label: '錯誤類型' })}
+          <p class="cqt-note">語法錯誤多代表輸入與格式仍需練習；邏輯／路徑失敗多代表需要在紙上先規劃；行數超過限制代表還沒有用迴圈或函式抽象化。</p></div>
+      </div>
+      <div class="cqt-card" style="margin-top:14px"><h2>最需要全班講解的關卡</h2>
+        <table><thead><tr><th>關卡</th><th>概念</th><th>到達／通關／卡關</th><th>平均嘗試到過關</th><th>最常見問題</th></tr></thead><tbody>
+        ${hardest.map((x) => `<tr><td>第 ${x.index + 1} 關 ${esc(x.lv.name)}</td><td>${x.lv.concepts.map((c) => `<span class="cqt-pill">${esc(c)}</span>`).join('')}</td><td>${x.reached}／${x.cleared}／<b style="color:var(--bad)">${x.stuck}</b></td><td>${x.meanAttempts ? x.meanAttempts.toFixed(1) : '—'}</td><td>${topKinds(x.kinds, 2)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+  }
+
+  const topKinds = (kinds, k) => Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, k).map(([kind, v]) => `<span class="cqt-pill warn">${esc(CQT.kindInfo(kind).label)} ${v}</span>`).join('') || '<span class="cqt-muted">—</span>';
+
+  function cellStyle(s, lv) {
+    const st = s.stats[lv.id], f = s.facts[lv.id];
+    if (!st) return { bg: '#fff', fg: '#ccc', text: '', tip: '尚未開始' };
+    if (f && f.cleared) {
+      const stars = (st.stars & 1) + ((st.stars >> 1) & 1) + ((st.stars >> 2) & 1);
+      const a = f.attemptsToPass || st.runs;
+      const bg = a >= 8 ? '#e6c84f' : ['#bfe3c8', '#bfe3c8', '#7cc690', '#2f8f4e'][stars];
+      return { bg, fg: stars === 3 && a < 8 ? '#fff' : '#203a28', text: a, tip: `通關・${stars} 星・第 ${a} 次執行過關${a >= 8 ? '（艱難通關）' : ''}` };
+    }
+    const heavy = st.runs >= 5;
+    return { bg: heavy ? '#c2453d' : '#f3a49b', fg: heavy ? '#fff' : '#5a1a14', text: st.runs, tip: `未通關・已執行 ${st.runs} 次` };
+  }
+
+  function heat(r) {
+    let head1 = '<th class="sname" rowspan="2">學生</th>', head2 = '';
+    META.chapters.forEach((ch, ci) => {
+      const ls = LEVELS.filter((l) => l.chapter === ci + 1);
+      head1 += `<th class="ch" colspan="${ls.length}">${esc(ch.name)}${isExt(ci) ? '（延伸）' : ''}</th>`;
+      head2 += ls.map((l) => `<th class="lv" title="${esc(l.name)}">${num(l.id)}</th>`).join('');
+    });
+    head1 += '<th rowspan="2">完成<br>（主線）</th><th rowspan="2">提醒</th>';
+    const rows = r.students.map((s) => `<tr><td class="sname"><button type="button" class="cqt-link" data-student="${esc(s.key)}">${esc(s.name)}</button>${s.hasLog ? '' : ' <span class="cqt-pill">CQ1</span>'}</td>${LEVELS.map((lv) => {
+      const c = cellStyle(s, lv);
+      return `<td class="c" style="background:${c.bg};color:${c.fg}" title="${esc(s.name)}・第 ${num(lv.id)} 關 ${esc(lv.name)}：${c.tip}" data-cell="${esc(s.key)}|${lv.id}">${c.text}</td>`;
+    }).join('')}<td>${s.summary.cleared}</td><td>${s.flags.slice(0, 2).map((f) => `<span class="cqt-pill ${f.weight >= 3 ? 'bad' : 'warn'}">${esc(f.title.split('：')[0])}</span>`).join('')}</td></tr>`).join('');
+    return `<div class="cqt-legend">
+      <span><i style="background:#2f8f4e"></i>三星通關</span><span><i style="background:#7cc690"></i>二星</span><span><i style="background:#bfe3c8"></i>一星以下</span>
+      <span><i style="background:#e6c84f"></i>艱難通關（≥ 8 次）</span><span><i style="background:#f3a49b"></i>嘗試中</span><span><i style="background:#c2453d"></i>卡關（≥ 5 次未過）</span><span><i style="background:#fff"></i>未開始</span>
+      <span>格子裡的數字：通關＝第幾次執行過關；未通關＝已執行次數。點格子看完整歷程。</span></div>
+      <div class="cqt-tablewrap"><table class="cqt-heat"><thead><tr>${head1}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function levelsView(r) {
+    const concepts = {};
+    for (const ls of r.levelStats) for (const c of ls.lv.concepts) {
+      if (!concepts[c]) concepts[c] = { kinds: {}, levels: [], reached: 0, cleared: 0 };
+      concepts[c].levels.push(ls.index + 1);
+      concepts[c].reached += ls.reached; concepts[c].cleared += ls.cleared;
+      for (const [k, v] of Object.entries(ls.kinds)) concepts[c].kinds[k] = (concepts[c].kinds[k] || 0) + v;
+    }
+    const conceptCards = Object.entries(concepts).filter(([, c]) => Object.keys(c.kinds).length).sort((a, b) => sum(b[1].kinds) - sum(a[1].kinds)).map(([name, c]) => {
+      const top = Object.entries(c.kinds).sort((a, b) => b[1] - a[1])[0];
+      return `<div class="cqt-card"><h3 style="margin-top:0">${esc(name)} <span class="cqt-muted" style="font-weight:400">第 ${c.levels.join('、')} 關</span></h3>${kindBars(c.kinds, 5)}
+        <p class="cqt-note" style="margin-top:8px"><b>教學建議：</b>${esc(CQT.kindInfo(top[0]).tip)}</p></div>`;
+    }).join('');
+    const rows = r.levelStats.map((x) => `<tr><td>${x.index + 1}</td><td>${esc(x.lv.name)}<br><span class="cqt-muted">${esc(META.chapters[x.lv.chapter - 1].short)}</span></td><td>${x.lv.concepts.map((c) => `<span class="cqt-pill">${esc(c)}</span>`).join('')}</td>
+      <td>${x.reached}</td><td>${x.cleared}</td><td>${x.stuck ? `<b style="color:var(--bad)">${x.stuck}</b>` : 0}</td><td>${x.medianAttempts ?? '—'}</td><td>${x.meanAttempts ? x.meanAttempts.toFixed(1) : '—'}</td><td>${x.hintUsers}</td><td>${x.hintDepth == null ? '—' : x.hintDepth.toFixed(1)}${x.lv.hintLayers ? `／${x.lv.hintLayers}` : ''}</td><td>${x.struggles || 0}</td><td>${topKinds(x.kinds, 3)}</td></tr>`).join('');
+    return `<div class="cqt-card"><h2>各關卡統計</h2><div class="cqt-tablewrap"><table><thead><tr><th>#</th><th>關卡</th><th>概念</th><th>到達</th><th>通關</th><th>卡關</th><th>嘗試中位數</th><th>嘗試平均</th><th>過關前看提示</th><th>平均最深提示層</th><th>連續受挫提醒</th><th>常見錯誤</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="cqt-note">「嘗試」＝第一次過關時是第幾次執行（Error-to-Pass 收斂次數）。舊版 CQ1 進度碼以該關總執行次數估計。</p></div>
+      <h2 style="margin-top:18px">概念誤解分析</h2><p class="cqt-muted">把同一概念的關卡合併，看學生最常在哪一種錯誤上卡住。</p>
+      <div class="cqt-split">${conceptCards || '<p class="cqt-muted">目前沒有錯誤紀錄。</p>'}</div>`;
+  }
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+
+  function flagHtml(f) {
+    return `<div class="cqt-flag w${f.weight}"><b>${esc(f.title)}</b><small>${esc(f.detail)}</small>${f.levelId ? `<small>${tipFor(f.levelId)}</small>` : ''}</div>`;
+  }
+  let tipStudent = null;
+  function tipFor(levelId) {
+    const s = tipStudent;
+    const f = s && s.facts[levelId];
+    if (!f) return '';
+    const top = Object.entries(f.kinds).sort((a, b) => b[1] - a[1])[0];
+    return top ? `主要問題：${esc(CQT.kindInfo(top[0]).label)}（${top[1]} 次）。建議：${esc(CQT.kindInfo(top[0]).tip)}` : '';
+  }
+
+  function help(r) {
+    const list = r.students.filter((s) => s.priority > 0).sort((a, b) => b.priority - a.priority);
+    if (!list.length) return '<div class="cqt-card"><p>目前沒有需要特別協助的學生。</p></div>';
+    return `<p class="cqt-muted">依需要協助程度排序（卡關、反覆出現同一種錯誤、沒修改就重跑、進度落後、久未活動）。誠信相關提醒另列在「誠信線索」。</p>` + list.map((s) => {
+      tipStudent = s;
+      const flags = s.flags.filter((f) => !CQT.INTEGRITY_TYPES.includes(f.type));
+      return `<div class="cqt-helpcard"><header><h2 style="margin:0">${esc(s.name)}</h2><span><span class="cqt-pill ${s.priority >= 6 ? 'bad' : 'warn'}">關心程度 ${s.priority}</span><span class="cqt-pill">完成 ${s.summary.cleared} 關</span>
+        <button type="button" class="cqt-link" data-student="${esc(s.key)}">查看個人歷程</button></span></header>${flags.map(flagHtml).join('')}</div>`;
+    }).join('');
+  }
+
+  function studentView(r) {
+    const S = r.students;
+    if (!state.student || !S.find((s) => s.key === state.student)) state.student = S[0].key;
+    const s = S.find((x) => x.key === state.student);
+    tipStudent = s;
+    const opts = S.map((x) => `<option value="${esc(x.key)}" ${x.key === s.key ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+    const rows = LEVELS.filter((lv) => s.stats[lv.id]).map((lv) => {
+      const st = s.stats[lv.id], f = s.facts[lv.id], c = cellStyle(s, lv);
+      return `<tr><td>${num(lv.id)}</td><td><button type="button" class="cqt-link" data-cell="${esc(s.key)}|${lv.id}">${esc(lv.name)}</button></td><td><span class="cqt-pill" style="background:${c.bg};color:${c.fg}">${esc(c.tip)}</span></td>
+        <td>${st.runs}</td><td>${st.errors}</td><td>${st.fails}</td><td>${f.unchanged || 0}${st.repeat_nudges ? `<span class="cqt-muted">（提醒 ${st.repeat_nudges}）</span>` : ''}${st.struggle_nudges ? `<br><span class="cqt-muted">連續受挫提醒 ${st.struggle_nudges}</span>` : ''}</td><td>${hintCell(f, st, lv)}</td><td>${st.best_lines || '—'}${lv.par ? `／${lv.par}` : ''}</td><td>${f ? Math.round(f.seconds / 60) : 0}</td><td>${chainPill(st, s)}</td></tr>`;
+    }).join('');
+    return `<div class="cqt-row" style="margin:0 0 12px"><label>學生 <select id="cqt-student">${opts}</select></label></div>
+      <div class="cqt-kpis">
+        <div class="cqt-kpi"><b>${s.summary.cleared}</b><span>完成關數（主線，全班中位數 ${r.median}）</span></div>
+        ${r.extCount ? `<div class="cqt-kpi"><b>${s.summary.extCleared}／${r.extCount}</b><span>延伸章節完成關數（不計入研究指標）</span></div>` : ''}
+        <div class="cqt-kpi"><b>${s.summary.stars}</b><span>星數</span></div>
+        <div class="cqt-kpi"><b>${s.summary.avgAttempts ? s.summary.avgAttempts.toFixed(1) : '—'}</b><span>平均第幾次執行過關</span></div>
+        <div class="cqt-kpi"><b>${s.summary.unchanged}</b><span>沒修改就重跑</span></div>
+        <div class="cqt-kpi"><b>${s.summary.minutes == null ? '—' : s.summary.minutes.toFixed(1)}</b><span>估計投入分鐘（跨關卡時間軸）</span></div>
+        <div class="cqt-kpi"><b>${s.summary.hintMax || '—'}</b><span>最深看到第幾層提示</span></div>
+        <div class="cqt-kpi"><b>${s.summary.struggles || 0}</b><span>連續受挫提醒（連續 5 次未過）</span></div>
+      </div>
+      <p class="cqt-muted">班級 ${esc(s.klass)}（${SOURCE_TEXT[CQT.classSource(s)]}）・最新匯出版本 ${esc(s.version || '—')}・匯出 ${CQT.fmtDate(s.exportedAt, true)}・IP ${esc(ip(s))}・提交 ${s.submissions} 次（採用最新一次）</p>
+      <div class="cqt-grid2"><div class="cqt-card"><h2>提醒</h2>${s.flags.length ? s.flags.map(flagHtml).join('') : '<p class="cqt-muted">沒有特別提醒。</p>'}</div>
+      <div class="cqt-card"><h2>錯誤類型</h2>${s.hasLog ? kindBars(s.summary.kindTotals) : '<p class="cqt-muted">舊版 CQ1 進度碼只有各關總計（執行、錯誤、失敗次數），沒有錯誤類型。請學生更新到 v2.4 以後版本再匯出一次。</p>'}</div></div>
+      <div class="cqt-card" style="margin-top:14px"><h2>各關紀錄</h2><div class="cqt-tablewrap"><table><thead><tr><th>#</th><th>關卡</th><th>狀態</th><th>執行</th><th>錯誤</th><th>失敗</th><th>未修改重跑</th><th>提示層數</th><th>最佳行數／目標</th><th>關內分鐘</th><th>雜湊鏈</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+
+  /** Deepest hint layer seen on a level, e.g. 「2／5」 (v2.5 multi-layer hints; older logs only say 是). */
+  function hintCell(f, st, lv) {
+    const depth = f ? f.hintMax : 0;
+    if (depth > 0) return `${depth}${lv.hintLayers ? `／${lv.hintLayers}` : ''}`;
+    return st.hints ? '是' : '—';
+  }
+
+  function chainPill(st, s) {
+    if (!s.hasLog) return '<span class="cqt-pill">舊版無紀錄</span>';
+    if (st.chain === 'ok') return '<span class="cqt-pill ok">一致</span>';
+    if (st.chain === 'broken') return `<span class="cqt-pill bad">第 ${st.brokenAt + 1 + st.log_drop} 筆起不一致</span>`;
+    return '<span class="cqt-pill">無紀錄</span>';
+  }
+
+  function integrity(r) {
+    const broken = r.students.filter((s) => s.chainBroken);
+    const T = CQT.THRESHOLDS;
+    const fast = r.students.filter((s) => s.summary.fastStreak >= T.fastStreak);
+    const pace = r.students.filter((s) => s.flags.some((f) => f.type === 'pace'));
+    const nolog = r.students.filter((s) => s.flags.some((f) => f.type === 'nolog'));
+    const legacy = r.students.filter((s) => !s.hasLog);
+    const rareHtml = r.rare.length ? r.rare.map((g) => `<div class="cqt-card" style="margin-bottom:10px"><b>第 ${num(g.level.id)} 關「${esc(g.level.name)}」</b>：${g.names.map(esc).join('、')} 的程式碼完全相同（該關 ${g.solvers} 位通關者中只有他們這樣寫）。<pre>${esc(g.code)}</pre></div>`).join('') : '<p class="cqt-muted">沒有發現少見且完全相同的程式碼。</p>';
+    return `<div class="cqt-warnbox">以下都只是<b>需要老師確認的線索</b>，不是作弊證據。短的關卡本來就容易寫出一樣的程式；同組討論、老師示範後跟著寫，也會出現相同程式碼。建議用「請學生講解自己的程式」來確認。</div>
+      <div class="cqt-card"><h2>學習歷程雜湊鏈</h2>${broken.length ? broken.map((s) => `<p><b>${esc(s.name)}</b>：${LEVELS.filter((lv) => s.stats[lv.id] && s.stats[lv.id].chain === 'broken').map((lv) => `第 ${num(lv.id)} 關`).join('、')} 的執行紀錄與雜湊不符，可能被手動修改過。</p>`).join('') : '<p>所有 CQ2 進度碼的執行紀錄都與雜湊鏈一致。</p>'}
+        <p class="cqt-note">雜湊鏈可以發現「改了其中幾筆紀錄」的情況，但若有人完整重算整條鏈，仍無法偵測；請與其他線索一起判讀。${legacy.length ? `另有 ${legacy.length} 位使用舊版 CQ1 進度碼，沒有逐次紀錄可驗證。` : ''}</p></div>
+      <div class="cqt-card" style="margin-top:14px"><h2>相同程式碼（含註解）</h2>
+        ${r.copyPairs.length ? `<table><thead><tr><th>學生 A</th><th>學生 B</th><th>相同的關卡</th></tr></thead><tbody>${r.copyPairs.map((p) => `<tr><td>${esc(p.a)}</td><td>${esc(p.b)}</td><td>${p.levels.map((id) => `第 ${num(id)} 關`).join('、')}（${p.levels.length} 關）</td></tr>`).join('')}</tbody></table>` : ''}
+        <h3>逐關明細</h3>${rareHtml}</div>
+      <div class="cqt-card" style="margin-top:14px"><h2>連續快速一次過關</h2>${fast.length ? fast.map((s) => `<p><b>${esc(s.name)}</b>：連續 ${s.summary.fastStreak} 關一進入就在 ${T.fastGap} 秒內第一次執行過關（跨堂課的間隔不中斷計算）。</p>`).join('') : '<p class="cqt-muted">沒有發現。</p>'}
+        <p class="cqt-note">程式能力強的學生也可能很快；可對照他在其他關的錯誤紀錄與上課表現。</p></div>
+      <div class="cqt-card" style="margin-top:14px"><h2>投入時間與完成關數不相稱</h2>${pace.length ? pace.map((s) => `<p><b>${esc(s.name)}</b>：${esc(s.flags.find((f) => f.type === 'pace').detail)}</p>`).join('') : '<p class="cqt-muted">沒有發現。</p>'}
+        <p class="cqt-note">判讀條件：有執行紀錄佐證的完成關數 ≥ ${T.paceLevels}、平均每關估計投入 &lt; ${T.paceSecondsPerLevel} 秒，且 ≥ ${Math.round(T.paceOneShot * 100)}% 的關卡第一次執行就過關。投入時間以「所有關卡的執行紀錄排成同一條時間軸、相鄰兩次間隔 &lt; ${T.breakGap / 60} 分鐘才累計」估計，因此換關前閱讀說明的時間也算在內。${r.classPace != null ? `本次資料全班中位數為每關 ${Math.round(r.classPace)} 秒。` : ''}</p></div>
+      <div class="cqt-card" style="margin-top:14px"><h2>完成關卡卻沒有執行紀錄</h2>${nolog.length ? nolog.map((s) => `<p><b>${esc(s.name)}</b>：${esc(s.flags.find((f) => f.type === 'nolog').detail)}</p>`).join('') : '<p class="cqt-muted">沒有發現。</p>'}
+        <p class="cqt-note">CQ2 進度碼每次執行都會留下紀錄；若多關「已完成」卻完全沒有紀錄，通常代表匯入過別人或舊版的進度碼。</p></div>
+      <div class="cqt-card" style="margin-top:14px"><h2>判讀門檻（v2.5）</h2><table><tbody>
+        <tr><td>卡關</td><td>同一關執行 ≥ ${T.stuckRuns} 次仍未過關</td></tr>
+        <tr><td>沒修改就重跑</td><td>單關 ≥ ${T.rerunLevel} 次（與遊戲內防呆提醒相同）或全部累計 ≥ ${T.rerunTotal} 次</td></tr>
+        <tr><td>連續快速一次過關</td><td>連續 ≥ ${T.fastStreak} 關在上一關結束 ${T.fastGap} 秒內第一次執行就過關</td></tr>
+        <tr><td>投入時間不相稱</td><td>完成 ≥ ${T.paceLevels} 關、每關 &lt; ${T.paceSecondsPerLevel} 秒、一次過關比例 ≥ ${Math.round(T.paceOneShot * 100)}%</td></tr>
+        <tr><td>無紀錄完成</td><td>CQ2 進度碼中 ≥ 3 關已完成但沒有任何執行紀錄</td></tr>
+      </tbody></table><p class="cqt-note">所有門檻都只用來「排出需要老師先看的名單」，每一則提醒都附上原始數據；請用學生現場講解程式、重做一關等方式確認後再下判斷。</p></div>`;
+  }
+
+  // ------------------------------------------------------------ SEL 行為觀察
+  const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+  const ratio = (a, b) => (b ? `${pct(a, b)}<span class="cqt-muted">（${a}／${b}）</span>` : '—');
+  const NA = '<span class="cqt-muted">舊版無提示層紀錄</span>';
+  // 向度定義：每項指標只歸屬一個主要向度，並寫明欄位與判讀方向。
+  function selDefinitions() {
+    const T = CQT.THRESHOLDS;
+    const row = (dim, meaning, items) => `<tr><td><b>${dim}</b><br><span class="cqt-muted">${meaning}</span></td><td>${items}</td></tr>`;
+    return `<div class="cqt-tablewrap"><table><thead><tr><th style="width:22%">CASEL 向度</th><th>系統可觀察的行為（欄位；判讀）</th></tr></thead><tbody>
+      ${row('自我覺察', '辨認自己的狀態與需要', `<ul>
+        <li><b>通關感受回答</b>（<code>feeling</code>；首次通關且失敗＋錯誤 ≥ 2 次才詢問）：回答率與「差點放棄」比例，反映願意且能夠表達自己的狀態。</li>
+        <li><b>失敗後求助</b>（執行紀錄的提示層；看提示前已有 ≥ 2 次未過關）：能辨認「我卡住了、需要線索」。比例高不等於好或壞，需搭配教師觀察。</li></ul>`)}
+      ${row('自我管理', '控制衝動、面對挫折持續調整', `<ul>
+        <li><b>盲目重跑改善率</b>（程式指紋；連續 2 次相同程式未過關後，下一次是否修改）：衝動控制，越高越好。</li>
+        <li><b>未修改重跑率</b>（未修改重跑次數 ÷ 總執行次數）：越低越好。</li>
+        <li><b>高韌性逆轉通關</b>（失敗＋錯誤 ≥ ${T.resilientTries} 次後通關，且最深提示層 ≤ ${T.independentHint}）：面對挫折仍持續調整、獨立解決，用於課堂肯定。</li></ul>`)}
+      ${row('負責任的決策', '選擇合理的解題策略、誠實呈現成果', `<ul>
+        <li><b>依賴提示通關比例</b>（<code>hint_max_level</code> ≥ ${T.independentHint + 1} 的已通關關卡）：第 4 層是完整解法，比例偏高時需搭配觀察。</li>
+        <li><b>未嘗試即看提示比例</b>（第一次執行前就已看提示）：先求助而非先嘗試的策略選擇。</li>
+        <li><b>誠信線索學生數</b>（程式相同、投入時間不相稱、雜湊鏈不一致等）：只作輔助判讀，不作處罰依據。</li></ul>`)}
+      ${row('情境指標（不歸屬向度）', '系統介入與受挫暴露', '<ul><li><code>repeat_nudges</code>、<code>struggle_nudges</code>：反映系統提醒出現的次數，是學生遭遇的情境，不是學生的行為表現。</li></ul>')}
+      ${row('人際技巧、社會覺察', '無法由系統數據推論', '<ul><li>改以<b>課堂觀察</b>與訪談：「只動口、不動手」規則的紀錄（誰向誰說明、被協助者是否自己動手修改）、同儕求助與回應的語氣、卡關時是否有人嘲笑或主動支持。建議每節課抽樣 3–5 組，以評分表記錄。</li></ul>')}
+    </tbody></table></div>`;
+  }
+  const hk = (g) => (g.hintKnownN < g.n ? `<span class="cqt-muted">（僅計 ${g.hintKnownN} 人）</span>` : '');
+  function selGroupTable(groups, title, head, cells) {
+    const rows = groups.map((g) => `<tr><td><b>${esc(g.key)}</b></td><td>${g.n}</td>${cells(g).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
+    return `<div class="cqt-card" style="margin-top:14px"><h2>${title}</h2><div class="cqt-tablewrap"><table><thead><tr><th>組別</th><th>人數</th>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+  function selByDimension(groups, label) {
+    const FE = CQT.FEELINGS;
+    const aware = selGroupTable(groups, `自我覺察（${label}）`, ['感受回答率', '通關感受（關次）', '失敗後求助'], (g) => [
+      ratio(g.answered, g.asked),
+      `${[1, 2, 3].map((k) => `${FE[k]} ${g.feeling[k]}`).join('・')}`,
+      g.hintKnownN ? ratio(g.helpAfterFail, g.hintUsed) + hk(g) : NA]);
+    const manage = selGroupTable(groups, `自我管理（${label}）`, ['盲目重跑改善率', '未修改重跑率', '高韌性逆轉通關'], (g) => [
+      ratio(g.blindImproved, g.blindEvents),
+      ratio(g.unchanged, g.runs),
+      `${g.resilientStudents} 人／${g.resilientLevels} 關${g.hintKnown ? '' : '<span class="cqt-muted">（含無提示紀錄的舊版，視為上限）</span>'}`]);
+    const decide = selGroupTable(groups, `負責任的決策（${label}）`, ['依賴提示通關比例', '未嘗試即看提示', '誠信線索學生數'], (g) => [
+      g.hintKnownN ? ratio(g.dependent, g.dependent + g.independent) + hk(g) : NA,
+      g.hintKnownN ? ratio(g.hintFirst, g.hintUsed) + hk(g) : NA,
+      ratio(g.integrityStudents, g.n)]);
+    return aware + manage + decide;
+  }
+  function selView(r) {
+    const all = state.all && state.all.length ? state.all : r.students;
+    const byClass = CQT.selGroups(all, MAIN_LEVELS, (s) => s.klass);
+    const byVersion = CQT.selGroups(all, MAIN_LEVELS, (s) => (s.version ? `v${s.version}` : '版本不明'));
+    const names = r.students.filter((s) => s.sel.resilient.length).map((s) => `<p><b>${esc(s.name)}</b>：${s.sel.resilient.map((x) => `第 ${num(x.id)} 關（失敗＋錯誤 ${x.tries} 次${x.feeling ? `，感受「${CQT.FEELINGS[x.feeling]}」` : ''}）`).join('、')}</p>`).join('');
+    return `<div class="cqt-card"><h2>SEL 行為觀察：CASEL 向度與系統指標對照</h2>
+      <p class="cqt-note">系統只能觀察自我覺察、自我管理、負責任的決策三個向度的<b>行為線索</b>，不是情緒測量，請搭配課堂觀察與訪談判讀。跨班比較不是隨機分派，只能寫成「與版本差異一致」；各班人數少時請同時看分子分母。v2.5 以前沒有提示層紀錄，相關指標不計入舊版。</p>
+      ${selDefinitions()}</div>
+      ${selByDimension(byClass, '各班對照，含目前未篩選的其他班')}
+      ${selByDimension(byVersion, '各遊戲版本對照')}
+      <div class="cqt-card" style="margin-top:14px"><h2>高韌性逆轉通關名單（目前篩選範圍；自我管理）</h2>${names || '<p class="cqt-muted">目前沒有符合條件的學生。</p>'}</div>
+      ${selCross(r.students)}`;
+  }
+  function selCross(students) {
+    const FE = CQT.FEELINGS;
+    const sum = { independent: { 0: 0, 1: 0, 2: 0, 3: 0 }, dependent: { 0: 0, 1: 0, 2: 0, 3: 0 } };
+    for (const s of students) if (s.sel.hintKnown) for (const g of ['independent', 'dependent']) for (const k of [0, 1, 2, 3]) sum[g][k] += s.sel.cross[g][k];
+    const row = (label, g) => `<tr><td><b>${label}</b></td>${[1, 2, 3, 0].map((k) => `<td>${sum[g][k]}</td>`).join('')}</tr>`;
+    return `<div class="cqt-card" style="margin-top:14px"><h2>提示依賴 × 通關感受（目前篩選範圍，關次；自我覺察 × 負責任的決策）</h2><div class="cqt-tablewrap"><table><thead><tr><th>通關方式</th><th>${FE[1]}</th><th>${FE[2]}</th><th>${FE[3]}</th><th>未回答</th></tr></thead><tbody>${row('獨立通關（提示 ≤ 第 1 層）', 'independent')}${row('依賴提示（提示 ≥ 第 2 層）', 'dependent')}</tbody></table></div>
+      <p class="cqt-note">感受按鈕只在首次通關且該關失敗＋錯誤 ≥ 2 次時出現（v2.7 起），所以順利一次過關的關卡不會有回答；此表不能代表全部通關。</p></div>`;
+  }
+  function versionsView(r) {
+    const data = CQResearch.compare(r, META);
+    const fmt = (v) => v == null ? '—' : Number(v).toFixed(1);
+    const latestRows = data.latest.map((g) => `<tr><td>${esc(g.version)}</td><td>${g.n}</td><td>${fmt(g.averageCleared)}</td>${g.chapters.map((n) => `<td>${ratio(n, g.n)}</td>`).join('')}<td>${fmt(g.medianAttempts)}（${g.passes.length} 關次）</td><td>${ratio(g.blindImproved, g.blindEvents)}</td><td>${g.v3n ? g.dos : '未記錄'}</td><td>${g.v3n ? ratio(g.sideUsers, g.v3n) + '／' + g.sideCleared + ' 關次' : '未記錄'}</td><td>${g.v3n ? ratio(g.peekUsers, g.v3n) + '／' + g.peeks + ' 次' : '未記錄'}</td></tr>`).join('');
+    const eventRows = data.source.map((g) => `<tr><td>${esc(g.version)}</td><td>${g.n}</td><td>${g.runs}</td><td>${g.successes}</td><td>${g.loops}</td><td>${ratio(g.blindImproved, g.blindEvents)}</td></tr>`).join('');
+    return `<section class="cqt-card"><h2>版本演進對照 · 先區分匯出版本與事件版本</h2>
+      <p class="cqt-note">上表依「最新匯出版本」分組的是整份累計進度，可能混合早期版本，不能視為該版本的獨立成效。平均完成、章節率與收斂只計主線 l01–l28；第四章、秘寶支線分開。Error-to-Pass 只計保留完整且雜湊一致的首次成功關次，截斷或破鏈者不猜測。跨班不是隨機分派，請同時記錄目標關卡、場次與授課時間，不直接推論因果。</p>
+      <div class="cqt-tablewrap"><table><thead><tr><th>最新匯出版本</th><th>人數</th><th>平均完成／28</th><th>第一章</th><th>第二章</th><th>第三章</th><th>Error-to-Pass 中位數</th><th>重跑後修改／機會</th><th>v3後熔斷</th><th>支線解鎖率／完成</th><th>透視鏡使用率／次數</th></tr></thead><tbody>${latestRows}</tbody></table></div>
+      <p class="cqt-note">支線及透視鏡分母為有 v3 附加欄位的人數；舊資料顯示「未記錄」而非 0。熔斷是系統介入指標，不是可用性或 SEL 的直接測量。</p></section>
+      <section class="cqt-card" style="margin-top:14px"><h2>依實際事件版本分組（主線、最近保留紀錄）</h2><div class="cqt-tablewrap"><table><thead><tr><th>事件版本</th><th>人數（可重複跨版）</th><th>保留執行</th><th>成功事件</th><th>loop 事件</th><th>同版三次事件的重跑改善</th></tr></thead><tbody>${eventRows}</tbody></table></div>
+      <p class="cqt-note">只有 run_meta 的序號與時間同時吻合才採用事件版本；缺少欄位的舊事件一律未知，不用最新匯出版本補填。改善只在三筆相鄰事件版本相同、已知且雜湊一致時歸因；本地平行 metadata 不受原 HASH 保護。成功事件不是人數或首次通關率；每關最多保留 20 筆，截斷偏差需在研究中註明。</p></section>`;
+  }
+
+  function exportView(r) {
+    const inventory = CQT.versionInventory(r.students, LEVELS, { includeSide: true });
+    const versionOptions = [`<option value="all" ${state.eventVersion === 'all' ? 'selected' : ''}>全部事件（含未知）</option>`, ...inventory.versions.map((v) => `<option value="${esc(v)}" ${state.eventVersion === v ? 'selected' : ''}>${esc(v)}</option>`), `<option value="unknown" ${state.eventVersion === 'unknown' ? 'selected' : ''}>未知事件版本</option>`].join('');
+    return `<div class="cqt-card"><h2>教師作業用 CSV（保留原欄位，仍含姓名）</h2>
+      <div class="cqt-row"><label for="cqt-event-version">逐次事件版本篩選</label><select id="cqt-event-version">${versionOptions}</select><button type="button" class="cqt-primary" id="cqt-csv-students">學生摘要表</button><button type="button" class="cqt-primary" id="cqt-csv-attempts">逐次執行紀錄</button></div>
+      <p class="cqt-note" style="margin-top:10px">版本選單依目前保留事件建立（含 side 供研究逐次檔使用），但只篩選兩份「逐次」CSV 的事件列，不篩選整份累計學生摘要；一般逐次 CSV 仍隔離 side。摘要可能跨版本；事件版本不是最新匯出版本；未知不倒填。逐次執行紀錄每列是一次「執行」，欄位包含時間、結果、錯誤類型、出錯行、程式行數、是否看過提示、程式指紋、事件版本與判定。匯出檔不含 IP；若要公開發表，請使用下方去識別匯出，不要直接公開作業表。</p></div>
+      <section class="cqt-card" style="margin-top:14px"><h2>去識別研究資料 · 與身分對照分開</h2>
+      <div class="cqt-row"><button type="button" class="cqt-primary" id="cqt-anon-students">研究摘要（去識別）</button><button type="button" class="cqt-primary" id="cqt-anon-attempts">研究逐次（去識別）</button><button type="button" id="cqt-identity-map">身分對照表（私下保存）</button></div>
+      <p class="cqt-note">研究檔只用隨機 research_id，不含姓名、學號、IP、來源檔名、原始碼、絕對日期或原始雜湊／指紋。只輸出老師指定班級，未指定不以學號群組代替；相對秒數從學生最早保留事件起算，程式模式只在同一人同一關內編號。場次和 session 亦轉成本地代碼，不輸出自填場次文字。v3 的 ID 跟隨進度碼保存；舊碼 ID 僅在本次分頁有效，請另下載對照表維持後續連結。研究摘要不受版本選單影響；研究逐次會依相同選擇篩選。</p>
+      <p class="cqt-note">對照表仍含姓名，切勿與研究檔一起公開。去識別不等於零辨識風險：小班、少量樣本或獨特行為仍可能被辨識，發表前須再檢查並依研究倫理處理。新欄位不受原 HASH 保護。</p></section>`;
+  }
+
+  // ------------------------------------------------------------ dialog
+  function openDialog(title, html) {
+    $('cqt-dialog-title').textContent = title;
+    $('cqt-dialog-body').innerHTML = html;
+    const d = $('cqt-dialog');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  function cellDetail(key, levelId) {
+    const s = state.result.students.find((x) => x.key === key);
+    const lv = LEVELS[LV_INDEX.get(levelId)];
+    const st = s && s.stats[levelId];
+    if (!st) { openDialog(`${s ? s.name : ''}・第 ${num(levelId)} 關`, '<p>這位學生還沒有開始這一關。</p>'); return; }
+    const f = s.facts[levelId];
+    const color = { s: '#2f8f4e', f: '#2f6fb0', e: '#c2453d' };
+    const label = { s: '過關', f: '失敗', e: '錯誤' };
+    const tl = st.log.map((row, i) => {
+      const same = i > 0 && row.fp && row.fp === st.log[i - 1].fp && st.log[i - 1].o !== 's';
+      const info = CQT.eventVersionInfo(st, row, i);
+      return `<span class="cqt-tl ${same ? 'same' : ''} ${row.hint ? 'hint' : ''}" style="background:${color[row.o] || '#999'}" title="第 ${i + 1 + st.log_drop} 次・${CQT.fmtDate(row.t, true)}・${esc(label[row.o] || row.o)}${row.k ? '・' + esc(CQT.kindInfo(row.k).label) : ''}${row.line ? `・第 ${row.line} 行` : ''}・${row.lines} 行${row.hint ? `・已看第 ${row.hint} 層提示` : ''}・事件版本 ${esc(eventVersionText(info))}（${esc(eventStatusText(info.status))}）${same ? '・程式未修改' : ''}">${i + 1 + st.log_drop}</span>`;
+    }).join('');
+    const rows = st.log.map((row, i) => {
+      const info = CQT.eventVersionInfo(st, row, i);
+      return `<tr><td>${i + 1 + st.log_drop}</td><td>${CQT.fmtDate(row.t, true)}</td><td style="color:${color[row.o]}">${label[row.o] || esc(row.o)}</td><td>${row.k ? esc(CQT.kindInfo(row.k).label) : ''}</td><td>${row.line || ''}</td><td>${row.lines}</td><td>${row.hint || ''}</td><td><code>${esc(row.fp)}</code></td><td>${esc(eventVersionText(info))}</td><td title="${esc(eventStatusText(info.status))}">${esc(eventStatusText(info.status))}</td></tr>`;
+    }).join('');
+    const top = Object.entries(f.kinds).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    openDialog(`${s.name}・第 ${num(levelId)} 關「${lv.name}」`, `
+      <p>${lv.concepts.map((c) => `<span class="cqt-pill">${esc(c)}</span>`).join('')} 執行 ${st.runs} 次（錯誤 ${st.errors}、失敗 ${st.fails}、過關 ${st.clears}）・${f.cleared ? `第 ${f.attemptsToPass} 次執行過關` : '<b style="color:var(--bad)">尚未過關</b>'}・最佳 ${st.best_lines || '—'} 行${lv.par ? `（目標 ${lv.par} 行）` : ''}・${f.hintMax ? `看到第 ${f.hintMax} 層提示${lv.hintLayers ? `（共 ${lv.hintLayers} 層）` : ''}` : (st.hints ? '有看提示' : '沒看提示')}${st.repeat_nudges ? `・跳出重跑提醒 ${st.repeat_nudges} 次` : ''}・雜湊鏈 ${chainPill(st, s)}</p>
+      ${st.log.length ? `<h3>執行歷程</h3><div class="cqt-timeline">${tl}</div><p class="cqt-note">綠＝過關、藍＝失敗、紅＝錯誤；黃框＝這次執行前看過提示；右上「=」＝跟上一次的程式完全一樣（沒修改就重跑）。事件版本只採 run+t 唯一匹配；未知會顯示缺少、重複或無效原因。平行 metadata 未受原 HASH 保護，不能視為真實性驗證。${st.log_drop ? `較早的 ${st.log_drop} 筆已因長度上限省略，只保留雜湊。` : ''}</p>` : '<p class="cqt-note">這份進度碼是舊版（CQ1），沒有逐次紀錄。</p>'}
+      ${top.length ? `<h3>主要問題與建議</h3>${top.map(([k, n]) => `<div class="cqt-flag"><b>${esc(CQT.kindInfo(k).label)}（${n} 次）</b><small>${esc(CQT.kindInfo(k).tip)}</small></div>`).join('')}` : ''}
+      <h3>學生最後的程式碼</h3>${s.code[levelId] ? `<pre>${esc(s.code[levelId])}</pre>` : '<p class="cqt-muted">沒有保存程式碼。</p>'}
+      ${rows ? `<h3>逐次明細</h3><div class="cqt-tablewrap" style="max-height:260px"><table><thead><tr><th>次</th><th>時間</th><th>結果</th><th>類型</th><th>出錯行</th><th>行數</th><th>看提示</th><th>程式指紋</th><th>事件版本</th><th>事件版本判定</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}`);
+  }
+
+  // ------------------------------------------------------------ events
+  function download(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function assignVisibleClass() {
+    const manual = importClass();
+    if (!manual) { setStatus('請先填入老師指定的班級，再按套用。'); return; }
+    const visible = state.all ? state.all.filter((s) => !state.klass || s.klass === state.klass) : [];
+    if (!visible.length) { setStatus('目前沒有可套用的學生，請先匯入資料。'); return; }
+    const keys = new Set(visible.map((s) => s.key));
+    state.raw = state.raw.map((s) => keys.has(s.key) ? CQT.assignClass(s, manual) : s);
+    // 原本篩選班級已更名，切到新的指定班級，避免畫面忽然變成空白。
+    if (state.klass) state.klass = manual;
+    refresh();
+    setStatus(`已將目前篩選的 ${keys.size} 位學生指定為 ${manual} 班。`);
+  }
+  function bind() {
+    $('cqt-assign-class').addEventListener('click', assignVisibleClass);
+    $('cqt-paste-go').addEventListener('click', () => ingest([[$('cqt-paste').value, '貼上的內容']]).then(() => { $('cqt-paste').value = ''; }));
+    $('cqt-file').addEventListener('change', (e) => { readFiles([...e.target.files]); e.target.value = ''; });
+    const drop = $('cqt-drop');
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); readFiles([...e.dataTransfer.files]); });
+    $('cqt-sheet-go').addEventListener('click', readSheet);
+    $('cqt-howto').addEventListener('click', howto);
+    $('cqt-demo').addEventListener('click', () => ingest([[window.CQT_SAMPLE || '', '示範資料']], ''));
+    $('cqt-clear').addEventListener('click', () => { state.raw = []; CQResearch.clearIds(); state.issues = []; state.result = null; state.klass = ''; state.eventVersion = 'all'; state.picked = new Set(); $('cqt-import-class').value = ''; $('cqt-class-manual').value = ''; $('cqt-class-panel').hidden = true; $('cqt-main').innerHTML = '<div class="cqt-empty"><p>資料已清除。</p></div>'; refresh(); setStatus('已清除。'); });
+    $('cqt-mask').addEventListener('change', (e) => { state.mask = e.target.checked; render(); });
+    $('cqt-class').addEventListener('change', (e) => {
+      if (e.target.value === MANUAL_OPTION) { e.target.value = state.klass; openClassPanel(); return; }
+      state.klass = e.target.value; refresh();
+    });
+    $('cqt-class-open').addEventListener('click', openClassPanel);
+    $('cqt-class-close').addEventListener('click', () => { $('cqt-class-panel').hidden = true; });
+    $('cqt-class-apply').addEventListener('click', () => applyPickedClass(false));
+    $('cqt-class-reset').addEventListener('click', () => applyPickedClass(true));
+    $('cqt-class-all').addEventListener('click', () => { state.picked = new Set((state.all || []).map((s) => s.key)); renderClassPanel(); });
+    $('cqt-class-none').addEventListener('click', () => { state.picked = new Set(); renderClassPanel(); });
+    $('cqt-class-list').addEventListener('change', (e) => {
+      const key = e.target.dataset && e.target.dataset.pick;
+      if (key == null) return;
+      if (e.target.checked) state.picked.add(key); else state.picked.delete(key);
+      $('cqt-class-count').textContent = `已勾選 ${state.picked.size} / ${(state.all || []).length} 位`;
+    });
+    $('cqt-tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) { state.tab = b.dataset.tab; render(); } });
+    $('cqt-dialog-close').addEventListener('click', () => $('cqt-dialog').close());
+    $('cqt-dialog').addEventListener('click', (e) => { if (e.target === $('cqt-dialog')) $('cqt-dialog').close(); });
+    $('cqt-main').addEventListener('click', (e) => {
+      const cell = e.target.closest('[data-cell]');
+      if (cell) { const [k, id] = cell.dataset.cell.split('|'); cellDetail(k, id); return; }
+      const stu = e.target.closest('[data-student]');
+      if (stu) { state.student = stu.dataset.student; state.tab = 'student'; render(); window.scrollTo({ top: $('cqt-tabs').offsetTop, behavior: 'smooth' }); return; }
+      if (e.target.id === 'cqt-csv-students') download('程式地城_學生摘要.csv', CQT.studentCsv(state.result, LEVELS));
+      if (e.target.id === 'cqt-anon-students') download('程式地城_去識別研究摘要.csv', CQResearch.studentCsv(state.result, META));
+      if (e.target.id === 'cqt-anon-attempts') download(`程式地城_去識別逐次_${safeVersionFileTag()}.csv`, CQResearch.attemptCsv(state.result, META, { eventVersion: state.eventVersion }));
+      if (e.target.id === 'cqt-identity-map') download('程式地城_身分對照_勿公開.csv', CQResearch.identityCsv(state.result));
+      if (e.target.id === 'cqt-csv-attempts') download(`程式地城_逐次執行紀錄_${safeVersionFileTag()}.csv`, CQT.attemptCsv(state.result, LEVELS, { eventVersion: state.eventVersion }));
+    });
+    $('cqt-main').addEventListener('change', (e) => {
+      if (e.target.id === 'cqt-student') { state.student = e.target.value; render(); }
+      if (e.target.id === 'cqt-event-version') { state.eventVersion = e.target.value; render(); }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
+
+</script>
+</body>
+</html>
